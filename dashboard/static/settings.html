@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DukaanDost · Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="/assets/tw.js"></script>
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+  body, button, input, select { font-family: Inter, Hind, system-ui, sans-serif; }
+  html { scroll-behavior: smooth; }
+  #pillbar { scrollbar-width: none; } #pillbar::-webkit-scrollbar { display: none; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body class="bg-background text-ink-900 font-body-md pb-48 md:pb-32">
+<header id="appbar"></header>
+
+<div class="md:hidden sticky top-[61px] z-30 bg-background/95 backdrop-blur border-b border-hairline">
+  <div id="pillbar" class="flex gap-2 overflow-x-auto px-margin py-2.5" role="navigation" aria-label="Settings sections"></div>
+</div>
+
+<div class="max-w-6xl mx-auto px-margin md:px-margin-desktop pt-5 md:pt-8 md:flex md:gap-10 md:items-start">
+  <nav id="sidenav" class="hidden md:flex flex-col gap-1 w-56 shrink-0 sticky top-24" aria-label="Settings sections"></nav>
+
+  <main class="flex-1 min-w-0 md:max-w-[820px] grid gap-5">
+
+    <!-- Shop & profile -->
+    <section id="sec-shop" class="scroll-mt-32 md:scroll-mt-24 bg-surface border border-hairline rounded-2xl ambient-card p-5" aria-labelledby="h-shop">
+      <div class="flex items-start gap-3 mb-4">
+        <span class="w-11 h-11 rounded-xl bg-tea-100 text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined">storefront</span></span>
+        <div><h2 id="h-shop" class="font-title-sm text-title-sm">Shop &amp; profile</h2><p class="text-label-md text-ink-600">How your shop appears on bills and voice greetings.</p></div>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div><label class="block text-label-md font-semibold mb-1.5" for="shop">Shop name</label>
+          <input type="text" id="shop" maxlength="80" autocomplete="off" class="w-full min-h-[48px] rounded-xl border border-strong-border bg-surface px-3.5"></div>
+        <div><label class="block text-label-md font-semibold mb-1.5" for="owner">Your name</label>
+          <input type="text" id="owner" maxlength="60" autocomplete="off" class="w-full min-h-[48px] rounded-xl border border-strong-border bg-surface px-3.5"></div>
+        <div id="phoneRow" class="sm:col-span-2" hidden><label class="block text-label-md font-semibold mb-1.5" for="phone">Mobile number</label>
+          <input type="text" id="phone" readonly class="w-full min-h-[48px] rounded-xl border border-hairline bg-sunken text-ink-600 px-3.5">
+          <p class="text-label-sm text-ink-400 mt-1">Your login ID. It cannot be changed here.</p></div>
+      </div>
+    </section>
+
+    <!-- Language -->
+    <section id="sec-language" class="scroll-mt-32 md:scroll-mt-24 bg-surface border border-hairline rounded-2xl ambient-card p-5" aria-labelledby="h-lang">
+      <div class="flex items-start gap-3 mb-4">
+        <span class="w-11 h-11 rounded-xl bg-tea-100 text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined">translate</span></span>
+        <div><h2 id="h-lang" class="font-title-sm text-title-sm">Language</h2><p class="text-label-md text-ink-600">Choose the language you speak most at the counter.</p></div>
+      </div>
+      <label class="block text-label-md font-semibold mb-1.5" for="lang">Primary language</label>
+      <select id="lang" class="w-full min-h-[48px] rounded-xl border border-strong-border bg-surface px-3.5"></select>
+      <div class="mt-3 flex gap-2 rounded-xl bg-tea-50 text-ink-600 p-3 text-label-md"><span class="material-symbols-outlined text-primary text-[20px]">info</span><span id="langNote"></span></div>
+      <div id="langBeta" class="mt-2 rounded-xl bg-gold-100 text-warning px-3 py-2 text-label-md" hidden></div>
+      <p class="text-label-sm text-ink-600 mt-3">Options ending in "-lish" (Hinglish, Tanglish…) write replies in English letters. Your assistant switches by itself to any other Indian language you speak.</p>
+    </section>
+
+    <!-- Wake phrase -->
+    <section id="sec-wake" class="scroll-mt-32 md:scroll-mt-24 bg-surface border border-hairline rounded-2xl ambient-card p-5" aria-labelledby="h-wake">
+      <div class="flex items-start gap-3 mb-4">
+        <span class="w-11 h-11 rounded-xl bg-tea-100 text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined">record_voice_over</span></span>
+        <div><h2 id="h-wake" class="font-title-sm text-title-sm">Wake phrase</h2><p class="text-label-md text-ink-600">The counter stays asleep until it hears this phrase.</p></div>
+      </div>
+      <div class="rounded-2xl bg-ink-900 text-white px-5 py-4 flex items-center justify-between gap-3">
+        <div><div class="text-label-sm text-ink-400">Say this to start</div>
+          <div class="font-headline-md text-headline-md mt-0.5">“<span id="wakePhrase" aria-live="polite"></span>”</div></div>
+        <span class="material-symbols-outlined text-secondary-container text-[32px]" aria-hidden="true">graphic_eq</span>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2 mt-4">
+        <div><label class="block text-label-md font-semibold mb-1.5" for="wakePrefix">Greeting</label>
+          <select id="wakePrefix" class="w-full min-h-[48px] rounded-xl border border-strong-border bg-surface px-3.5"></select></div>
+        <div><label class="block text-label-md font-semibold mb-1.5" for="wakeName">Name (English letters)</label>
+          <input type="text" id="wakeName" maxlength="20" autocomplete="off" placeholder="Pant" class="w-full min-h-[48px] rounded-xl border border-strong-border bg-surface px-3.5"></div>
+        <div class="sm:col-span-2"><label class="block text-label-md font-semibold mb-1.5" for="wakeSounds">Also sounds like (optional)</label>
+          <input type="text" id="wakeSounds" maxlength="80" autocomplete="off" placeholder="paint, punt, point" class="w-full min-h-[48px] rounded-xl border border-strong-border bg-surface px-3.5">
+          <p class="text-label-sm text-ink-600 mt-1">Other ways the name can be heard in your accent, separated by commas. Needed if the name is not an English word (for Munim try: mooney, moony).</p></div>
+      </div>
+      <div class="flex flex-wrap gap-2.5 mt-4">
+        <button id="wakeCheck" type="button" class="min-h-[44px] px-4 rounded-xl bg-tea-100 text-primary font-label-lg text-label-lg inline-flex items-center gap-2"><span class="material-symbols-outlined text-[20px]">spellcheck</span>Check phrase</button>
+        <button id="wakeMic" type="button" class="min-h-[44px] px-4 rounded-xl bg-tea-100 text-primary font-label-lg text-label-lg inline-flex items-center gap-2"><span class="material-symbols-outlined text-[20px]">mic</span>Test with my mic</button>
+      </div>
+      <div id="wakeResult" role="status" aria-live="polite" class="mt-3 rounded-xl px-3.5 py-3 text-label-md" hidden></div>
+      <p class="text-label-sm text-ink-600 mt-3">Short, clear names work best. Applies from the next Start counter.</p>
+    </section>
+
+    <!-- Voice -->
+    <section id="sec-voice" class="scroll-mt-32 md:scroll-mt-24 bg-surface border border-hairline rounded-2xl ambient-card p-5" aria-labelledby="voiceTitle">
+      <div class="flex items-start gap-3 mb-4">
+        <span class="w-11 h-11 rounded-xl bg-tea-100 text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined">graphic_eq</span></span>
+        <div><h2 id="voiceTitle" class="font-title-sm text-title-sm">Voice</h2><p class="text-label-md text-ink-600">Pick a voice that sounds natural to you.</p></div>
+      </div>
+      <div id="seg" class="inline-flex bg-sunken rounded-full p-1 gap-1" role="group" aria-label="Filter voices">
+        <button type="button" data-g="all" aria-pressed="true" class="min-h-[40px] px-4 rounded-full text-label-md font-semibold">All</button>
+        <button type="button" data-g="female" aria-pressed="false" class="min-h-[40px] px-4 rounded-full text-label-md font-semibold">Female</button>
+        <button type="button" data-g="male" aria-pressed="false" class="min-h-[40px] px-4 rounded-full text-label-md font-semibold">Male</button>
+      </div>
+      <div id="voices" role="radiogroup" aria-labelledby="voiceTitle" class="grid gap-2.5 mt-4 h-[360px] overflow-y-auto content-start p-1 -m-1 pr-1.5"></div>
+      <p class="text-label-sm text-ink-600 mt-3">Tap the play button to hear a voice in your primary language, and tap the card to pick it. Works in both Premium and Economy mode. Preview uses Google's text-to-speech and is close to, not identical to, the live Premium voice.</p>
+    </section>
+
+    <!-- Privacy & face -->
+    <section id="sec-dealers" class="scroll-mt-32 md:scroll-mt-24 bg-surface border border-hairline rounded-2xl ambient-card p-5" aria-labelledby="h-deal">
+      <div class="flex items-start gap-3 mb-4">
+        <span class="w-11 h-11 rounded-xl bg-tea-100 text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined">local_shipping</span></span>
+        <div><h2 id="h-deal" class="font-title-sm text-title-sm">Dealers</h2>
+          <p class="text-label-md text-ink-600">The people you buy stock from. Say “atta khatam ho gaya” and <span class="aname">Pant</span> phones the right dealer to order it, after you say the OTP.</p></div>
+      </div>
+      <div id="callingNote" hidden class="rounded-xl bg-warning-bg text-warning p-3 mb-4 text-label-md"></div>
+      <div id="dealerList" class="divide-y divide-hairline border border-hairline rounded-xl overflow-hidden mb-4" aria-live="polite"></div>
+      <form id="dealerForm" class="grid gap-3 sm:grid-cols-2" novalidate>
+        <div><label class="block text-label-md font-semibold mb-1.5" for="dName">Dealer name</label>
+          <input type="text" id="dName" maxlength="80" autocomplete="off" placeholder="Ramesh Sharma" class="w-full min-h-[48px] rounded-xl border border-strong-border bg-surface px-3.5"></div>
+        <div><label class="block text-label-md font-semibold mb-1.5" for="dCompany">Company name <span class="font-normal text-ink-400">(optional)</span></label>
+          <input type="text" id="dCompany" maxlength="80" autocomplete="off" placeholder="Sharma Traders" class="w-full min-h-[48px] rounded-xl border border-strong-border bg-surface px-3.5"></div>
+        <div><label class="block text-label-md font-semibold mb-1.5" for="dPhone">Mobile number</label>
+          <input type="tel" id="dPhone" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="98765 43210" class="w-full min-h-[48px] rounded-xl border border-strong-border bg-surface px-3.5"></div>
+        <div><label class="block text-label-md font-semibold mb-1.5" for="dLang">Language they speak</label>
+          <select id="dLang" class="w-full min-h-[48px] rounded-xl border border-strong-border bg-surface px-3.5"></select></div>
+        <div><label class="block text-label-md font-semibold mb-1.5" for="dSupplies">What they supply <span class="font-normal text-ink-400">(optional)</span></label>
+          <input type="text" id="dSupplies" maxlength="200" autocomplete="off" placeholder="atta, dal, rice" class="w-full min-h-[48px] rounded-xl border border-strong-border bg-surface px-3.5"></div>
+        <div class="sm:col-span-2 flex flex-wrap gap-2.5 items-center">
+          <button id="dSave" type="submit" class="min-h-[44px] px-4 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg inline-flex items-center gap-2"><span class="material-symbols-outlined text-[20px]">add</span><span id="dSaveText">Add dealer</span></button>
+          <button id="dCancel" type="button" hidden class="min-h-[44px] px-4 rounded-xl border border-strong-border bg-surface font-label-lg text-label-lg">Cancel</button>
+          <span id="dMsg" role="status" class="text-label-md text-error"></span>
+        </div>
+      </form>
+      <p class="text-label-sm text-ink-600 mt-3">Dealers are saved straight away. The assistant only orders what you say, and nothing is called until you say the OTP.</p>
+    </section>
+
+    <section id="sec-privacy" class="scroll-mt-32 md:scroll-mt-24 bg-surface border border-hairline rounded-2xl ambient-card p-5" aria-labelledby="h-priv">
+      <div class="flex items-start gap-3 mb-4">
+        <span class="w-11 h-11 rounded-xl bg-tea-100 text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined">verified_user</span></span>
+        <div><h2 id="h-priv" class="font-title-sm text-title-sm">Camera &amp; your face</h2><p class="text-label-md text-ink-600">Tell us if your counter has a camera, and save your face so it never treats you as a customer.</p></div>
+      </div>
+      <label class="flex items-start gap-3 rounded-2xl border border-hairline p-4 mb-4 cursor-pointer">
+        <input type="checkbox" id="hasCamera" class="mt-1 w-5 h-5 accent-[#0B5F4B] shrink-0">
+        <span><span class="block font-label-lg text-label-lg">My shop has a camera at the counter</span>
+          <span id="camNote" class="block text-label-md text-ink-600"></span></span>
+      </label>
+      <div id="photoBlock">
+      <div class="rounded-2xl bg-background border border-dashed border-strong-border p-4">
+        <div class="flex items-center gap-4">
+          <div id="photo" aria-hidden="true" class="w-24 h-24 rounded-2xl bg-tea-100 text-primary flex items-center justify-center overflow-hidden shrink-0 font-headline-md text-headline-md">?</div>
+          <div class="min-w-0"><div id="photoTitle" class="font-label-lg text-label-lg">Not saved</div>
+            <p id="photoHint" class="text-label-md text-ink-600"></p></div>
+        </div>
+        <div id="camwrap" class="mt-4" hidden><video id="video" autoplay playsinline muted class="w-full max-w-[420px] rounded-2xl bg-ink-900 block" style="transform:scaleX(-1)"></video></div>
+        <div class="flex flex-wrap gap-2.5 mt-4">
+          <button id="camOn" type="button" class="min-h-[44px] px-4 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg inline-flex items-center gap-2"><span class="material-symbols-outlined text-[20px]">photo_camera</span>Use camera</button>
+          <button id="snap" type="button" hidden class="min-h-[44px] px-4 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg inline-flex items-center gap-2"><span class="material-symbols-outlined text-[20px]">circle</span>Take photo</button>
+          <label class="min-h-[44px] px-4 rounded-xl border border-strong-border bg-surface font-label-lg text-label-lg inline-flex items-center gap-2 cursor-pointer focus-within:ring-4 focus-within:ring-tea-600/20"><span class="material-symbols-outlined text-[20px]">upload</span>Upload<input id="file" type="file" accept="image/*" class="sr-only"></label>
+          <button id="photoDel" type="button" hidden class="min-h-[44px] px-4 rounded-xl border border-error/40 text-error bg-surface font-label-lg text-label-lg inline-flex items-center gap-2"><span class="material-symbols-outlined text-[20px]">delete</span>Remove</button>
+        </div>
+        <p class="text-label-sm text-ink-600 mt-3">Stand alone in front of the camera and look straight at it. A new photo replaces the old one and is saved straight away.</p>
+      </div>
+      </div>
+      <ul id="privList" class="mt-4 grid gap-2.5 text-label-md text-ink-600">
+        <li class="flex gap-2.5"><span class="material-symbols-outlined text-success text-[20px]">check_circle</span><span>Only a face fingerprint and a small thumbnail are stored on this shop's server. The full photo is never kept.</span></li>
+        <li class="flex gap-2.5"><span class="material-symbols-outlined text-success text-[20px]">check_circle</span><span>While asleep, the microphone is checked on the shop's own machine. Nothing goes to Google.</span></li>
+        <li class="flex gap-2.5"><span class="material-symbols-outlined text-success text-[20px]">check_circle</span><span>Customers are saved only after they agree.</span></li>
+      </ul>
+    </section>
+
+    <!-- About -->
+    <section id="sec-about" class="scroll-mt-32 md:scroll-mt-24 bg-surface border border-hairline rounded-2xl ambient-card p-5" aria-labelledby="h-about">
+      <div class="flex items-start gap-3 mb-4">
+        <span class="w-11 h-11 rounded-xl bg-tea-100 text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined">info</span></span>
+        <div><h2 id="h-about" class="font-title-sm text-title-sm">About</h2><p class="text-label-md text-ink-600">How your assistant is set up right now.</p></div>
+      </div>
+      <dl class="divide-y divide-hairline text-body-md">
+        <div class="flex justify-between gap-4 py-3"><dt class="text-ink-600">Wake phrase</dt><dd id="aboutPhrase" class="font-semibold text-right"></dd></div>
+        <div class="flex justify-between gap-4 py-3"><dt class="text-ink-600">Goes back to sleep after</dt><dd id="aboutSleep" class="font-semibold text-right"></dd></div>
+      </dl>
+      <p class="text-label-sm text-ink-600 mt-2">Changes to language, voice and wake phrase apply from the next Start counter.</p>
+      <button id="logout" type="button" class="mt-4 min-h-[44px] px-4 rounded-xl border border-error text-error bg-surface font-label-lg text-label-lg inline-flex items-center gap-2"><span class="material-symbols-outlined text-[20px]">logout</span>Log out</button>
+    </section>
+  </main>
+</div>
+
+<!-- floating save bar -->
+<div id="savebar" hidden class="fixed z-50 inset-x-3 bottom-[76px] md:bottom-6 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-[560px] bg-ink-900 text-white rounded-2xl float-shadow px-4 py-3 flex items-center gap-2">
+  <span class="flex-1 text-label-md font-semibold" id="saveMsg">You have unsaved changes</span>
+  <button id="discard" type="button" class="min-h-[44px] px-3 rounded-xl text-ink-400 font-label-lg text-label-lg hover:text-white">Discard</button>
+  <button id="save" type="button" class="min-h-[44px] px-4 rounded-xl bg-secondary-container text-on-secondary-fixed font-label-lg text-label-lg">Save changes</button>
+</div>
+
+<!-- confirm dialog -->
+<dialog id="dlg" class="rounded-2xl p-0 border-0 float-shadow w-[min(92vw,380px)] backdrop:bg-ink-900/50" aria-labelledby="dlgTitle">
+  <div class="p-5">
+    <div class="w-11 h-11 rounded-xl bg-error-bg text-error flex items-center justify-center mb-3"><span class="material-symbols-outlined">delete</span></div>
+    <h3 id="dlgTitle" class="font-title-sm text-title-sm">Remove your saved photo?</h3>
+    <p class="text-body-md text-ink-600 mt-1">The camera may then treat you as a new customer.</p>
+    <div class="flex gap-2.5 mt-5 justify-end">
+      <button id="dlgNo" type="button" class="min-h-[44px] px-4 rounded-xl border border-strong-border font-label-lg text-label-lg">Keep photo</button>
+      <button id="dlgYes" type="button" class="min-h-[44px] px-4 rounded-xl bg-error text-white font-label-lg text-label-lg">Remove</button>
+    </div>
+  </div>
+</dialog>
+<nav id="tabbar"></nav>
+
+<script src="/assets/app.js"></script>
+<script>
+const { $, el, toast, getJSON, put, post, HDR } = window.DD;
+const S = { cfg: null, filter: "all", voice: null, audio: null, playing: null, stream: null, saving: false };
+const aname = () => (S.cfg && S.cfg.wake.name) || "Pant";
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* ---------- section navigation + scroll spy ---------- */
+const SECTIONS = [["sec-shop", "Shop & profile", "storefront"], ["sec-language", "Language", "translate"], ["sec-wake", "Wake phrase", "record_voice_over"],
+  ["sec-voice", "Voice", "graphic_eq"], ["sec-dealers", "Dealers", "local_shipping"], ["sec-privacy", "Camera & face", "photo_camera"], ["sec-about", "About", "info"]];
+const PILL_ON = ["bg-primary-container", "text-on-primary", "border-primary-container"], PILL_OFF = ["bg-surface", "text-ink-600", "border-hairline"];
+const SIDE_ON = ["bg-tea-100", "text-primary"], SIDE_OFF = ["text-ink-600", "hover:bg-sunken"];
+function goto(id) { const e = $(id); if (e) { e.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); } }
+SECTIONS.forEach(([id, label, icon]) => {
+  const pill = el("button", { type: "button", "data-sec": id, class: "shrink-0 min-h-[40px] px-4 rounded-full border text-label-md font-semibold whitespace-nowrap " + PILL_OFF.join(" "), text: label });
+  pill.addEventListener("click", () => goto(id));
+  $("pillbar").append(pill);
+  const side = el("button", { type: "button", "data-sec": id, class: "flex items-center gap-2.5 min-h-[44px] px-3 rounded-xl text-left text-label-lg font-semibold " + SIDE_OFF.join(" ") },
+    el("span", { class: "material-symbols-outlined text-[20px]", text: icon }), label);
+  side.addEventListener("click", () => goto(id));
+  $("sidenav").append(side);
+});
+function spy() {
+  let cur = SECTIONS[0][0];
+  for (const [id] of SECTIONS) if ($(id).getBoundingClientRect().top <= 160) cur = id;
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = SECTIONS[SECTIONS.length - 1][0];
+  document.querySelectorAll("#pillbar [data-sec]").forEach((b) => {
+    const on = b.dataset.sec === cur; PILL_ON.forEach((c) => b.classList.toggle(c, on)); PILL_OFF.forEach((c) => b.classList.toggle(c, !on));
+    if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+    if (on) { const bar = $("pillbar"), l = b.offsetLeft - 16; if (Math.abs(bar.scrollLeft - l) > 40 && (b.offsetLeft < bar.scrollLeft || b.offsetLeft + b.offsetWidth > bar.scrollLeft + bar.clientWidth)) bar.scrollLeft = l; }
+  });
+  document.querySelectorAll("#sidenav [data-sec]").forEach((b) => {
+    const on = b.dataset.sec === cur; SIDE_ON.forEach((c) => b.classList.toggle(c, on)); SIDE_OFF.forEach((c) => b.classList.toggle(c, !on));
+    if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+  });
+}
+addEventListener("scroll", spy, { passive: true }); addEventListener("resize", spy);
+
+/* ---------- unsaved-changes model ---------- */
+function changes() {
+  const c = S.cfg, o = {};
+  if (!c) return o;
+  if ($("shop").value !== c.shop) o.shop = $("shop").value;
+  if ($("owner").value !== c.owner) o.owner = $("owner").value;
+  if ($("lang").value !== c.language) o.language = $("lang").value;
+  if (S.voice !== c.voice) o.voice = S.voice;
+  if ($("wakePrefix").value !== c.wake.prefix) o.wake_prefix = $("wakePrefix").value;
+  if ($("wakeName").value.trim() !== c.wake.name) o.wake_name = $("wakeName").value.trim();
+  if ($("wakeSounds").value.trim() !== c.wake.sounds) o.wake_sounds = $("wakeSounds").value.trim();
+  if ($("hasCamera").checked !== c.has_camera) o.has_camera = $("hasCamera").checked;
+  return o;
+}
+const isDirty = () => Object.keys(changes()).length > 0;
+function refreshBar() { $("savebar").hidden = !isDirty(); }
+addEventListener("beforeunload", (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ""; } });
+
+function fillForm() {
+  const c = S.cfg, w = c.wake;
+  $("shop").value = c.shop; $("owner").value = c.owner; $("lang").value = c.language; S.voice = c.voice;
+  $("wakePrefix").value = w.prefix; $("wakeName").value = w.name; $("wakeSounds").value = w.sounds;
+  $("hasCamera").checked = c.has_camera !== false; showCamera();
+  showPhrase(); langNote(); renderVoices(); showAbout(); setWake("");
+}
+function showCamera() {
+  const on = $("hasCamera").checked;
+  $("photoBlock").hidden = !on;
+  $("camNote").textContent = on
+    ? "The camera can recognise customers and you. Say “ye dekho, isper kitna udhaar hai”."
+    : `No camera: you tell ${aname()} each customer's name and mobile number by voice, and it keeps the ledger. Camera features are hidden.`;
+}
+$("hasCamera").addEventListener("change", () => { showCamera(); refreshBar(); });
+function showAbout() {
+  const c = S.cfg;
+  $("aboutPhrase").textContent = `“${c.wake.phrase}”`; $("aboutSleep").textContent = `${c.sleep_after_secs} quiet seconds`;
+}
+["shop", "owner"].forEach((id) => $(id).addEventListener("input", refreshBar));
+
+/* ---------- language ---------- */
+function langNote() {
+  const l = S.cfg.languages.find((x) => x.code === $("lang").value);
+  $("langNote").textContent = `${aname()} speaks ${l ? l.name : "this language"} by default.`;
+  const note = l && l.note ? l.note : ""; $("langBeta").textContent = note; $("langBeta").hidden = !note;
+}
+$("lang").addEventListener("change", () => { langNote(); stopPreview(); refreshBar(); });
+
+/* ---------- wake phrase ---------- */
+const wakeBody = () => ({ prefix: $("wakePrefix").value, name: $("wakeName").value.trim(), sounds: $("wakeSounds").value.trim() });
+function setWake(msg, tone) {
+  const r = $("wakeResult"); r.textContent = msg || ""; r.hidden = !msg;
+  r.className = "mt-3 rounded-xl px-3.5 py-3 text-label-md " + (tone === "error" ? "bg-error-bg text-error" : tone === "ok" ? "bg-success-bg text-success" : "bg-tea-50 text-ink-900");
+}
+function showPhrase() {
+  const p = $("wakePhrase"), name = $("wakeName").value.trim();
+  p.replaceChildren(document.createTextNode(cap($("wakePrefix").value) + " "), el("span", { class: "text-secondary-container", text: name || "…" }));
+  $("voiceTitle").textContent = `${name || aname()}'s voice`;
+}
+function showWake() {
+  const w = S.cfg.wake;
+  $("wakePrefix").replaceChildren(...S.cfg.wake_prefixes.map((p) => el("option", { value: p, text: cap(p) })));
+  $("wakePrefix").value = w.prefix; $("wakeName").value = w.name; $("wakeSounds").value = w.sounds; showPhrase();
+}
+["wakePrefix", "wakeName"].forEach((id) => $(id).addEventListener("input", () => { showPhrase(); setWake(""); refreshBar(); }));
+$("wakePrefix").addEventListener("change", () => { showPhrase(); setWake(""); refreshBar(); });
+$("wakeSounds").addEventListener("input", () => { setWake(""); refreshBar(); });
+$("wakeCheck").addEventListener("click", async () => {
+  const b = $("wakeCheck"); b.disabled = true; setWake("Checking with four test voices…");
+  try {
+    const r = await post("/api/wake/check", wakeBody());
+    const words = r.unknown_words.length ? ` The offline listener does not know: ${r.unknown_words.join(", ")}.` : "";
+    if (r.strength) setWake(`“${r.phrase}”: ${r.hits} of ${r.tested} test voices were recognised, so it is ${r.strength === "good" ? "a good choice" : r.strength === "fair" ? "usable but may miss sometimes. Try adding more sounds-like spellings" : "unreliable. Try a different name or add sounds-like spellings"}.${words}`,
+      r.strength === "good" ? "ok" : r.strength === "fair" ? "" : "error");
+    else setWake(r.message || "Could not check.", "error");
+  } catch (e) { setWake(e.message, "error"); } finally { b.disabled = false; }
+});
+async function recordPcm16k(ms) {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false }, video: false });
+  const rec = new MediaRecorder(stream), chunks = [];
+  rec.ondataavailable = (e) => chunks.push(e.data);
+  const done = new Promise((res) => (rec.onstop = res));
+  rec.start(); await new Promise((r) => setTimeout(r, ms)); rec.stop(); await done; stream.getTracks().forEach((t) => t.stop());
+  const buf = await new Blob(chunks).arrayBuffer();
+  const ctx = new AudioContext(); const dec = await ctx.decodeAudioData(buf); await ctx.close();
+  const off = new OfflineAudioContext(1, Math.ceil(dec.duration * 16000), 16000);
+  const src = off.createBufferSource(); src.buffer = dec; src.connect(off.destination); src.start();
+  const f32 = (await off.startRendering()).getChannelData(0), i16 = new Int16Array(f32.length);
+  for (let i = 0; i < f32.length; i++) i16[i] = Math.max(-1, Math.min(1, f32[i])) * 32767;
+  return i16;
+}
+$("wakeMic").addEventListener("click", async () => {
+  const b = $("wakeMic"); b.disabled = true; const w = wakeBody(), phrase = $("wakePhrase").textContent;
+  try {
+    setWake(`Listening for 4 seconds. Say “${phrase}” now…`);
+    const pcm = await recordPcm16k(4000); setWake("Checking…");
+    const q = new URLSearchParams({ prefix: w.prefix, name: w.name, sounds: w.sounds });
+    const r = await getJSON(`/api/wake/test?${q}`, { method: "POST", headers: { ...HDR, "Content-Type": "application/octet-stream" }, body: pcm.buffer });
+    if (r.heard) setWake(`Heard “${phrase}”. It will wake.`, "ok");
+    else setWake(`Did not catch “${phrase}”. The listener heard: ${r.words.length ? r.words.join(" ") : "nothing"}. Say it again clearly, or add sounds-like spellings.`, "error");
+  } catch (e) { setWake(e.name === "NotAllowedError" ? "Microphone access is blocked. Allow it in the address bar." : e.message, "error"); } finally { b.disabled = false; }
+});
+
+/* ---------- voice ---------- */
+function setPlayIcon(btn, state) {
+  const icon = btn.querySelector(".material-symbols-outlined");
+  icon.textContent = state === "stop" ? "stop" : state === "load" ? "hourglass_empty" : "play_arrow";
+  btn.setAttribute("aria-label", btn.dataset.name + (state === "stop" ? ": stop preview" : ": play preview"));
+}
+function stopPreview() {
+  if (S.audio) { S.audio.pause(); S.audio = null; }
+  S.playing = null; document.querySelectorAll("#voices .pv").forEach((b) => { setPlayIcon(b, "play"); b.disabled = false; });
+}
+async function preview(v, btn) {
+  if (S.playing === v.id) { stopPreview(); return; }
+  stopPreview(); S.playing = v.id; setPlayIcon(btn, "load"); btn.disabled = true;
+  const a = new Audio(`/api/voices/preview?voice=${encodeURIComponent(v.id)}&language=${encodeURIComponent($("lang").value)}`);
+  S.audio = a;
+  a.addEventListener("ended", stopPreview);
+  a.addEventListener("error", () => { stopPreview(); toast("Could not play the preview.", true); });
+  a.addEventListener("playing", () => { btn.disabled = false; setPlayIcon(btn, "stop"); });
+  try { await a.play(); } catch (e) { stopPreview(); toast("Could not play the preview.", true); }
+}
+function pickVoice(id) { S.voice = id; renderVoices(); refreshBar(); }
+function renderVoices() {
+  const box = $("voices"); box.replaceChildren(); stopPreview();
+  const list = S.cfg.voices.filter((v) => S.filter === "all" || v.gender === S.filter);
+  list.forEach((v) => {
+    const on = v.id === S.voice;
+    const pv = el("button", { type: "button", "data-name": v.name, class: "pv w-11 h-11 rounded-full flex items-center justify-center shrink-0 " + (on ? "bg-primary-container text-on-primary" : "bg-tea-100 text-primary") },
+      el("span", { class: "material-symbols-outlined fill", "aria-hidden": "true", text: "play_arrow" }));
+    setPlayIcon(pv, "play");
+    pv.addEventListener("click", (e) => { e.stopPropagation(); preview(v, pv); });
+    const radio = el("button", { type: "button", role: "radio", "aria-checked": String(on), tabindex: on || (!list.some((x) => x.id === S.voice) && v === list[0]) ? "0" : "-1",
+      class: "flex-1 min-w-0 min-h-[44px] flex items-center justify-between gap-3 text-left" },
+      el("span", { class: "min-w-0" },
+        el("span", { class: "block font-label-lg text-label-lg", text: v.name }),
+        el("span", { class: "block text-label-md text-ink-600", text: `${v.gender === "female" ? "Female" : "Male"} · ${v.style}` })),
+      el("span", { class: "material-symbols-outlined shrink-0 " + (on ? "text-primary fill" : "text-ink-400"), "aria-hidden": "true", text: on ? "radio_button_checked" : "radio_button_unchecked" }));
+    radio.addEventListener("click", () => pickVoice(v.id));
+    radio.addEventListener("keydown", (e) => {
+      const i = list.indexOf(v), d = ["ArrowDown", "ArrowRight"].includes(e.key) ? 1 : ["ArrowUp", "ArrowLeft"].includes(e.key) ? -1 : 0;
+      if (!d) return; e.preventDefault(); const n = list[(i + d + list.length) % list.length]; pickVoice(n.id);
+      const rb = box.querySelectorAll('[role="radio"]'); const idx = list.indexOf(n); if (rb[idx]) rb[idx].focus();
+    });
+    box.append(el("div", { class: "flex items-center gap-3 rounded-2xl border-2 p-2.5 pl-4 " + (on ? "border-tea-600 bg-tea-50" : "border-hairline bg-surface") }, radio, pv));
+  });
+  if (!list.length) box.append(el("p", { class: "text-label-md text-ink-600", text: "No voices in this filter." }));
+}
+document.querySelectorAll("#seg button").forEach((b) => {
+  const paint = () => { const on = b.getAttribute("aria-pressed") === "true"; ["bg-surface", "text-ink-900", "ambient-card"].forEach((c) => b.classList.toggle(c, on)); b.classList.toggle("text-ink-600", !on); };
+  b.addEventListener("click", () => {
+    S.filter = b.dataset.g;
+    document.querySelectorAll("#seg button").forEach((x) => { x.setAttribute("aria-pressed", String(x === b)); ["bg-surface", "text-ink-900", "ambient-card"].forEach((c) => x.classList.toggle(c, x === b)); x.classList.toggle("text-ink-600", x !== b); });
+    renderVoices();
+  });
+  paint();
+});
+
+/* ---------- save / discard ---------- */
+$("discard").addEventListener("click", () => { if (S.cfg) fillForm(); refreshBar(); });
+$("save").addEventListener("click", async () => {
+  const o = changes(); if (!Object.keys(o).length || S.saving) return;
+  S.saving = true; $("save").disabled = true; $("save").textContent = "Saving…";
+  try {
+    const c = await put("/api/settings", o);
+    Object.assign(S.cfg, c);
+    for (const [k, v] of Object.entries(o)) { if (!(k in c) && k === "voice") S.cfg.voice = v; }
+    if (o.wake_prefix != null || o.wake_name != null || o.wake_sounds != null) {
+      if (c.wake) S.cfg.wake = c.wake;
+      else S.cfg.wake = { ...S.cfg.wake, prefix: o.wake_prefix ?? S.cfg.wake.prefix, name: o.wake_name ?? S.cfg.wake.name, sounds: o.wake_sounds ?? S.cfg.wake.sounds };
+    }
+    if (o.shop != null) { S.cfg.shop = o.shop; }
+    if (o.language != null) S.cfg.language = c.language || o.language;
+    if (S.cfg.shop) DD.setShopName(S.cfg.shop);
+    fillForm();
+    if (o.wake_prefix != null || o.wake_name != null || o.wake_sounds != null) setWake(`Saved. Say “${S.cfg.wake.phrase}” after the next Start counter.`, "ok");
+    toast(("language" in o || "has_camera" in o || "voice" in o || "wake_name" in o || "wake_prefix" in o || "wake_sounds" in o) ? "Saved. It applies from the next Start counter." : "Saved.");
+  } catch (e) {
+    if (o.wake_prefix != null || o.wake_name != null || o.wake_sounds != null) { setWake(e.message, "error"); goto("sec-wake"); }
+    toast(e.message, true);
+  } finally { S.saving = false; $("save").disabled = false; $("save").textContent = "Save changes"; refreshBar(); }
+});
+
+/* ---------- your photo ---------- */
+function showPhoto(has) {
+  S.cfg.owner_has_photo = has; const p = $("photo"); p.replaceChildren();
+  if (has) p.append(el("img", { src: "/api/owner/photo?t=" + Date.now(), alt: "Your saved photo", class: "w-full h-full object-cover" })); else p.textContent = "?";
+  $("photoTitle").textContent = has ? "Photo saved" : "No photo saved";
+  $("photoHint").textContent = has ? "The camera recognises you and will not treat you as a customer." : "Add one so the camera never treats you as a customer.";
+  $("photoDel").hidden = !has;
+}
+async function sendPhoto(blob) {
+  try { await getJSON("/api/owner/face?replace=true", { method: "POST", headers: { ...HDR, "Content-Type": "image/jpeg" }, body: blob }); showPhoto(true); toast("Your photo is saved."); }
+  catch (e) { toast(e.message, true); }
+}
+$("camOn").addEventListener("click", async () => {
+  try {
+    S.stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, facingMode: "user" }, audio: false });
+    $("video").srcObject = S.stream; $("camwrap").hidden = false; $("snap").hidden = false; $("camOn").hidden = true;
+  } catch (e) { toast("The camera is blocked or missing. Allow it in the address bar, or upload a photo instead.", true); }
+});
+function stopCam() { if (S.stream) S.stream.getTracks().forEach((t) => t.stop()); S.stream = null; $("camwrap").hidden = true; $("snap").hidden = true; $("camOn").hidden = false; }
+$("snap").addEventListener("click", () => {
+  const v = $("video"); if (!v.videoWidth) return toast("The camera is not ready yet.", true);
+  const s = Math.min(1, 1280 / v.videoWidth), c = document.createElement("canvas");
+  c.width = Math.round(v.videoWidth * s); c.height = Math.round(v.videoHeight * s); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+  c.toBlob(async (b) => { await sendPhoto(b); stopCam(); }, "image/jpeg", 0.9);
+});
+$("file").addEventListener("change", async () => {
+  const f = $("file").files[0]; if (!f) return;
+  const bmp = await createImageBitmap(f).catch(() => null); if (!bmp) return toast("That file is not an image.", true);
+  const s = Math.min(1, 1280 / bmp.width), c = document.createElement("canvas"); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height); c.toBlob(sendPhoto, "image/jpeg", 0.9); $("file").value = "";
+});
+function confirmRemove() {
+  const d = $("dlg");
+  if (!d.showModal) return Promise.resolve(confirm("Remove your saved photo? The camera may then treat you as a new customer."));
+  return new Promise((res) => {
+    const done = (v) => { $("dlgYes").onclick = $("dlgNo").onclick = null; d.onclose = null; if (d.open) d.close(); res(v); };
+    $("dlgYes").onclick = () => done(true); $("dlgNo").onclick = () => done(false); d.onclose = () => done(false);
+    d.showModal(); $("dlgNo").focus();
+  });
+}
+$("photoDel").addEventListener("click", async () => {
+  if (!(await confirmRemove())) return;
+  try { await getJSON("/api/owner/face", { method: "DELETE", headers: HDR }); showPhoto(false); toast("Your photo was removed."); } catch (e) { toast(e.message, true); }
+});
+addEventListener("pagehide", stopCam);
+$("logout").addEventListener("click", () => DD.logout());
+
+
+/* ---------- dealers (saved immediately, not part of the Save bar) ---------- */
+const D = { list: [], editing: null };
+const dMsg = (t) => { $("dMsg").textContent = t || ""; };
+function dealerLangName(code) { const l = (S.cfg && S.cfg.languages || []).find((x) => x.code === code); return l ? l.name : code; }
+function renderDealers() {
+  const box = $("dealerList");
+  if (!D.list.length) { box.replaceChildren(el("p", { class: "p-4 text-ink-600 text-label-md", text: "No dealers yet. Add your first one below." })); return; }
+  box.replaceChildren(...D.list.map((d) => {
+    const edit = el("button", { type: "button", "aria-label": `Edit ${d.name}`, class: "min-h-[44px] px-3 rounded-xl border border-strong-border bg-surface text-label-md font-semibold" }, "Edit");
+    const del = el("button", { type: "button", "aria-label": `Delete ${d.name}`, class: "min-h-[44px] px-3 rounded-xl border border-error/40 text-error bg-surface text-label-md font-semibold" }, "Delete");
+    edit.addEventListener("click", () => editDealer(d));
+    del.addEventListener("click", async () => {
+      if (!confirm(`Delete ${d.name}?`)) return;
+      try { await getJSON(`/api/dealers/${d.id}`, { method: "DELETE", headers: HDR }); toast("Dealer deleted."); loadDealers(); } catch (e) { toast(e.message, true); }
+    });
+    return el("div", { class: "px-4 py-3 flex items-center gap-3" },
+      el("div", { class: "w-10 h-10 rounded-full bg-gold-100 text-warning flex items-center justify-center font-title-sm shrink-0", "aria-hidden": "true", text: (d.name[0] || "?").toUpperCase() }),
+      el("div", { class: "flex-1 min-w-0" },
+        el("div", { class: "font-label-lg text-label-lg truncate", text: d.company ? `${d.name} · ${d.company}` : d.name }),
+        el("div", { class: "text-label-sm text-ink-600 truncate", text: [d.phone, dealerLangName(d.language), d.supplies].filter(Boolean).join(" · ") })),
+      edit, del);
+  }));
+}
+async function loadDealers() { try { D.list = (await getJSON("/api/dealers")).dealers; renderDealers(); } catch (e) { toast(e.message, true); } }
+function resetDealerForm() {
+  D.editing = null; $("dealerForm").reset(); $("dSaveText").textContent = "Add dealer"; $("dCancel").hidden = true; dMsg("");
+  $("dLang").value = (S.cfg && S.cfg.language || "hi-IN").replace("-roman", "");
+}
+function editDealer(d) {
+  D.editing = d.id; $("dName").value = d.name; $("dCompany").value = d.company || ""; $("dPhone").value = d.phone || ""; $("dLang").value = d.language; $("dSupplies").value = d.supplies || "";
+  $("dSaveText").textContent = "Save dealer"; $("dCancel").hidden = false; dMsg(""); $("dName").focus();
+}
+$("dCancel").addEventListener("click", resetDealerForm);
+$("dealerForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); dMsg("");
+  const body = { name: $("dName").value.trim(), company: $("dCompany").value.trim(), phone: $("dPhone").value.trim(), language: $("dLang").value, supplies: $("dSupplies").value.trim() };
+  if (!body.name) { dMsg("Enter the dealer's name."); $("dName").focus(); return; }
+  if (body.phone.replace(/\D/g, "").length < 10) { dMsg("Enter the dealer's 10-digit mobile number."); $("dPhone").focus(); return; }
+  $("dSave").disabled = true;
+  try {
+    if (D.editing) await put(`/api/dealers/${D.editing}`, body); else await post("/api/dealers", body);
+    toast(D.editing ? "Dealer saved." : "Dealer added."); resetDealerForm(); loadDealers();
+  } catch (err) { dMsg(err.message); } finally { $("dSave").disabled = false; }
+});
+function showCalling(c) {
+  const n = $("callingNote");
+  n.hidden = !c || c.ready;
+  if (c && !c.ready) n.textContent = `Calling is not set up yet, so orders cannot be placed. Add ${c.missing.join(", ")} to the server's .env file (see the README, "Calling dealers").`;
+}
+
+/* ---------- load ---------- */
+DD.mountChrome("settings");
+spy();
+DD.me().then((m) => { if (m && m.phone) { $("phone").value = m.phone; $("phoneRow").hidden = false; } }).catch(() => {});
+getJSON("/api/settings").then((c) => {
+  S.cfg = c;
+  $("lang").replaceChildren(...c.languages.map((l) => el("option", { value: l.code, text: l.native === l.name ? l.name : `${l.name} · ${l.native}` + (l.note ? " (beta)" : "") })));
+  showWake(); showPhoto(c.owner_has_photo); fillForm(); refreshBar(); spy();
+  $("dLang").replaceChildren(...c.languages.filter((l) => !l.code.endsWith("-roman")).map((l) => el("option", { value: l.code, text: l.native === l.name ? l.name : `${l.name} · ${l.native}` })));
+  resetDealerForm(); loadDealers(); showCalling(c.calling);
+  document.querySelectorAll(".aname").forEach((e) => (e.textContent = (c.wake && c.wake.name) || "Pant"));
+}).catch((e) => toast(e.message, true));
+</script>
+</body>
+</html>

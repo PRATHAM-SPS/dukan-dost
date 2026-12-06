@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DukaanDost · Register your shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="/assets/tw.js"></script>
+<link rel="stylesheet" href="/assets/app.css"/>
+<style>body,button,input,select{font-family:Inter,Hind,system-ui,sans-serif}.font-devanagari{font-family:Hind,'Noto Sans Devanagari',sans-serif}
+.field-wrap{display:flex;align-items:center;height:52px;border-radius:14px;border:1.5px solid #DDD9CE;background:#fff;transition:.15s}
+.field-wrap:focus-within{border-color:#0F7461;box-shadow:0 0 0 4px rgba(15,116,97,.16)}
+.field-wrap.bad{border-color:#C0392B}
+.field-wrap input{box-shadow:none!important;border:0!important;background:transparent;height:100%;width:100%;font-size:16px;padding:0 14px}
+.field-wrap input:focus{box-shadow:none!important}</style>
+</head>
+<body class="bg-background text-ink-900 antialiased min-h-screen">
+<div class="min-h-screen lg:grid lg:grid-cols-2">
+<aside class="hidden lg:flex flex-col justify-between bg-tea-50 border-r border-hairline px-margin-desktop py-space-xl">
+  <div><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-xl bg-primary-container text-on-primary flex items-center justify-center shrink-0"><span class="font-devanagari font-bold leading-none text-[18px]">दु</span></div><span class="font-title-sm text-title-sm text-ink-900 font-extrabold tracking-tight">DukaanDost</span></div>
+    <div class="mt-16 max-w-md">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-tea-100 text-primary font-label-sm text-label-sm"><span class="material-symbols-outlined text-[16px]">verified_user</span>Built for Indian kirana shops</span>
+      <h2 class="mt-5 font-display-lg text-display-lg">Your voice-first counter assistant.</h2>
+      <p class="mt-3 font-body-lg text-body-lg text-ink-600">Record udhaar and manage stock by speaking naturally, even during peak counter hours.</p>
+    </div>
+  </div>
+  <div class="space-y-4 max-w-md">
+    <div class="bg-surface border border-hairline rounded-[20px] p-space-md ambient-card flex items-start gap-3.5"><div class="w-10 h-10 rounded-xl bg-tea-100 text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]">mic</span></div><div><p class="font-label-lg text-label-lg">Speaks your language</p><p class="font-body-md text-body-md text-ink-600 mt-0.5">Hindi, Marathi, Tamil, English and more.</p></div></div>
+    <div class="bg-surface border border-hairline rounded-[20px] p-space-md ambient-card flex items-start gap-3.5"><div class="w-10 h-10 rounded-xl bg-gold-100 text-warning flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]">task_alt</span></div><div><p class="font-label-lg text-label-lg">You approve everything</p><p class="font-body-md text-body-md text-ink-600 mt-0.5">Nothing is sent to customers until you say yes.</p></div></div>
+  </div>
+</aside>
+<main class="flex flex-col justify-center px-margin md:px-margin-desktop py-8 lg:py-space-xl">
+  <div class="w-full max-w-[460px] mx-auto">
+    <div class="mb-7 lg:hidden"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-xl bg-primary-container text-on-primary flex items-center justify-center shrink-0"><span class="font-devanagari font-bold leading-none text-[18px]">दु</span></div><span class="font-title-sm text-title-sm text-ink-900 font-extrabold tracking-tight">DukaanDost</span></div></div>
+    <header class="mb-6"><h1 class="font-display-lg text-display-lg">Register your shop</h1><p class="mt-1.5 font-body-lg text-body-lg text-ink-600">Create your shop owner account.</p></header>
+    <div id="banner" role="alert" class="hidden mb-4 rounded-xl px-4 py-3 bg-error-bg text-error font-body-md text-body-md flex gap-2.5 items-start"><span class="material-symbols-outlined text-[20px] mt-0.5">error</span><span id="bannerText"></span></div>
+    <form id="form" novalidate class="space-y-space-md">
+      <section aria-label="Profile picture" id="drop" class="border-2 border-dashed border-strong-border rounded-[20px] bg-surface p-space-md transition">
+        <div class="flex flex-col sm:flex-row items-center gap-4">
+          <div id="avatar" class="w-[84px] h-[84px] rounded-full bg-sunken border border-hairline flex items-center justify-center shrink-0 overflow-hidden"><span class="material-symbols-outlined text-[32px] text-ink-400">person</span></div>
+          <div class="flex-1 text-center sm:text-left">
+            <p class="font-label-lg text-label-lg" id="avTitle">Add your photo <span class="text-ink-400 font-normal">(optional)</span></p>
+            <p class="mt-0.5 font-label-sm text-label-sm text-ink-600">It helps the counter camera tell you apart from customers.</p>
+            <div class="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+              <input type="file" accept="image/*" class="hidden" id="file"/>
+              <button type="button" id="upload" class="min-h-[44px] px-4 rounded-[14px] bg-tea-100 text-primary font-label-md text-label-md inline-flex items-center gap-1.5 hover:bg-tea-50"><span class="material-symbols-outlined text-[18px]">upload</span>Upload</button>
+              <button type="button" id="take" class="min-h-[44px] px-4 rounded-[14px] bg-surface border border-strong-border font-label-md text-label-md inline-flex items-center gap-1.5 hover:bg-sunken"><span class="material-symbols-outlined text-[18px]">photo_camera</span>Take photo</button>
+              <button type="button" id="remove" class="hidden min-h-[44px] px-4 rounded-[14px] border border-strong-border text-error font-label-md text-label-md hover:bg-error-bg">Remove</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div><label for="owner" class="block font-label-md text-label-md mb-1.5">Owner name</label>
+        <div class="field-wrap pl-3.5" id="wOwner"><span class="material-symbols-outlined text-ink-400 text-[20px]">person</span><input id="owner" autocomplete="name" maxlength="60" placeholder="e.g. Meena Patil" class="placeholder:text-ink-400"/></div>
+        <p class="hidden mt-1.5 font-label-sm text-label-sm text-error" id="eOwner">Please enter your name.</p></div>
+      <div><label for="shop" class="block font-label-md text-label-md mb-1.5">Shop name</label>
+        <div class="field-wrap pl-3.5" id="wShop"><span class="material-symbols-outlined text-ink-400 text-[20px]">storefront</span><input id="shop" autocomplete="organization" maxlength="80" placeholder="e.g. Meena Kirana Store" class="placeholder:text-ink-400"/></div>
+        <p class="hidden mt-1.5 font-label-sm text-label-sm text-error" id="eShop">Please enter your shop name.</p></div>
+      <div><label for="phone" class="block font-label-md text-label-md mb-1.5">Mobile number</label>
+        <div class="field-wrap" id="wPhone"><span class="self-stretch inline-flex items-center px-3.5 bg-sunken border-r border-hairline text-ink-600 font-body-md-medium text-body-md-medium rounded-l-[12px]">+91</span><input id="phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="98765 43210" class="placeholder:text-ink-400"/></div>
+        <p class="mt-1.5 font-label-sm text-label-sm text-ink-600" id="hPhone">This is your login ID.</p></div>
+      <div><label for="pass" class="block font-label-md text-label-md mb-1.5">Create password</label>
+        <div class="field-wrap pl-3.5" id="wPass"><span class="material-symbols-outlined text-ink-400 text-[20px]">lock</span><input id="pass" type="password" autocomplete="new-password" placeholder="At least 6 characters" class="placeholder:text-ink-400"/>
+          <button type="button" id="eye" aria-label="Show password" class="mr-1.5 w-10 h-10 shrink-0 rounded-lg text-ink-600 hover:bg-sunken flex items-center justify-center"><span class="material-symbols-outlined text-[20px]" id="eyeIcon">visibility</span></button></div>
+        <p class="hidden mt-1.5 font-label-sm text-label-sm text-error" id="ePass">Use at least 6 characters.</p></div>
+      <label class="min-h-[44px] flex items-center gap-3 cursor-pointer select-none"><input type="checkbox" id="terms" class="w-5 h-5 rounded border-strong-border text-primary-container cursor-pointer"/><span class="font-body-md text-body-md text-ink-600">I will save a customer's face only after they agree.</span></label>
+      <p class="hidden -mt-2 font-label-sm text-label-sm text-error" id="eTerms">Please tick this to continue.</p>
+      <button id="go" type="submit" class="w-full h-[54px] rounded-[14px] bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary active:scale-[0.99] transition ambient-card">Create my shop</button>
+    </form>
+    <p class="mt-6 text-center font-body-md text-body-md text-ink-600">Already registered? <a href="/login" class="text-tea-600 font-label-lg text-label-lg hover:underline ml-1">Log in</a></p>
+  </div>
+</main>
+</div>
+<script src="/assets/app.js"></script>
+<script>
+const $ = DD.$; let photo = null;  // a Blob (JPEG) or null
+const show = (id, on) => $(id).classList.toggle("hidden", !on);
+function banner(msg) { $("bannerText").textContent = msg; show("banner", true); }
+function setPhoto(blob, url) {
+  photo = blob; const a = $("avatar"); a.replaceChildren();
+  if (url) a.append(DD.el("img", { src: url, alt: "Your photo", class: "w-full h-full object-cover" }));
+  else a.append(DD.el("span", { class: "material-symbols-outlined text-[32px] text-ink-400", text: "person" }));
+  $("avTitle").textContent = blob ? "Looking good!" : "Add your photo (optional)"; show("remove", !!blob);
+}
+async function toJpeg(file) {   // resize to 1280 px wide, as the Settings page does
+  const bmp = await createImageBitmap(file); const s = Math.min(1, 1280 / bmp.width);
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((res) => c.toBlob(res, "image/jpeg", 0.9));
+}
+async function pick(file) {
+  if (!file) return;
+  try { const b = await toJpeg(file); setPhoto(b, URL.createObjectURL(b)); } catch (e) { DD.toast("That file is not an image.", true); }
+}
+$("upload").onclick = () => { $("file").removeAttribute("capture"); $("file").click(); };
+$("take").onclick = () => { $("file").setAttribute("capture", "user"); $("file").click(); };
+$("file").onchange = (e) => { pick(e.target.files[0]); e.target.value = ""; };
+$("remove").onclick = () => setPhoto(null, null);
+const drop = $("drop");
+["dragover", "dragenter"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("bg-tea-50", "border-tea-600"); }));
+["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("bg-tea-50", "border-tea-600"); }));
+drop.addEventListener("drop", (e) => pick(e.dataTransfer.files[0]));
+$("phone").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 10); });
+$("eye").onclick = () => { const h = $("pass").type === "password"; $("pass").type = h ? "text" : "password"; $("eyeIcon").textContent = h ? "visibility_off" : "visibility"; $("eye").setAttribute("aria-label", h ? "Hide password" : "Show password"); };
+function mark(w, e, bad) { $(w).classList.toggle("bad", bad); if (e) show(e, bad); return bad; }
+$("form").addEventListener("submit", async (ev) => {
+  ev.preventDefault(); show("banner", false);
+  const bad = [mark("wOwner", "eOwner", !$("owner").value.trim()), mark("wShop", "eShop", !$("shop").value.trim()),
+    mark("wPhone", null, $("phone").value.length !== 10), mark("wPass", "ePass", $("pass").value.length < 6)];
+  $("hPhone").className = "mt-1.5 font-label-sm text-label-sm " + (bad[2] ? "text-error" : "text-ink-600");
+  $("hPhone").textContent = bad[2] ? "Enter a 10-digit mobile number." : "This is your login ID.";
+  const noTerms = !$("terms").checked; show("eTerms", noTerms);
+  if (bad.some(Boolean) || noTerms) return;
+  const go = $("go"); go.disabled = true; go.textContent = "Creating your shop…";
+  try {
+    await DD.post("/api/auth/register", { owner: $("owner").value, shop: $("shop").value, phone: $("phone").value, password: $("pass").value });
+  } catch (err) { banner(err.message); go.disabled = false; go.textContent = "Create my shop"; return; }
+  if (photo) {   // the account exists now, so the photo can be saved; a missed face must not block the shop
+    try { await DD.getJSON("/api/owner/face?replace=true", { method: "POST", headers: { ...DD.HDR, "Content-Type": "image/jpeg" }, body: photo }); }
+    catch (err) { sessionStorage.setItem("dd_notice", "Your shop is ready, but the photo was not saved: " + err.message + " You can add it again in Settings."); }
+  }
+  location.href = "/";
+});
+</script>
+</body></html>

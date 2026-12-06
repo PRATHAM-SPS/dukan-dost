@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DukaanDost — UI States &amp; Fallbacks</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#3f4946",
+            "error-bg": "#FBEAE7",
+            "inverse-on-surface": "#f1f1ee",
+            "secondary": "#845400",
+            "error": "#C0392B",
+            "surface-tint": "#1f695b",
+            "on-secondary-fixed": "#2a1800",
+            "surface-container-highest": "#e3e2e0",
+            "on-tertiary": "#ffffff",
+            "ink-400": "#8D928E",
+            "on-primary-container": "#8dd3c1",
+            "tertiary": "#612c1e",
+            "on-surface": "#1a1c1a",
+            "on-error-container": "#93000a",
+            "on-secondary": "#ffffff",
+            "on-background": "#1a1c1a",
+            "tertiary-fixed": "#ffdad2",
+            "warning-bg": "#FCF1DC",
+            "on-error": "#ffffff",
+            "on-primary": "#ffffff",
+            "tea-100": "#E3F1ED",
+            "strong-border": "#DDD9CE",
+            "on-secondary-fixed-variant": "#643f00",
+            "surface-container-low": "#f4f3f1",
+            "on-tertiary-container": "#ffb4a1",
+            "on-primary-fixed-variant": "#005144",
+            "primary": "#004439",
+            "inverse-primary": "#8ed4c2",
+            "gold-100": "#FCF1DC",
+            "surface-container-lowest": "#ffffff",
+            "sunken": "#F4F2EC",
+            "surface-container-high": "#e9e8e5",
+            "tea-600": "#0F7461",
+            "surface-container": "#efeeeb",
+            "ink-600": "#5B615D",
+            "on-secondary-container": "#714800",
+            "on-tertiary-fixed": "#380d04",
+            "on-tertiary-fixed-variant": "#6f3728",
+            "secondary-container": "#ffb54d",
+            "tertiary-container": "#7d4233",
+            "success": "#1E8A4C",
+            "tertiary-fixed-dim": "#ffb4a2",
+            "error-container": "#ffdad6",
+            "inverse-surface": "#2f312f",
+            "secondary-fixed": "#ffddb6",
+            "background": "#faf9f6",
+            "surface-dim": "#dbdad7",
+            "surface-variant": "#e3e2e0",
+            "success-bg": "#E5F4EB",
+            "surface": "#FFFFFF",
+            "hairline": "#ECE9E1",
+            "primary-container": "#0b5d4f",
+            "surface-bright": "#faf9f6",
+            "primary-fixed-dim": "#8ed4c2",
+            "ink-900": "#1A1D1B",
+            "tea-50": "#F1F8F6",
+            "on-primary-fixed": "#00201a",
+            "warning": "#A56608",
+            "primary-fixed": "#a9f0de",
+            "outline": "#6f7976",
+            "outline-variant": "#bec9c4",
+            "secondary-fixed-dim": "#ffb959"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1.125rem",
+            "gutter": "1.125rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2.5rem",
+            "margin": "1.125rem",
+            "space-lg": "1.375rem",
+            "margin-desktop": "2.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "title-sm": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "body-lg": ["Inter"],
+            "body-md-medium": ["Inter"],
+            "display-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-lg": ["15px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-md": ["13.5px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "label-sm": ["12.5px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["15px", { "lineHeight": "22.5px", "fontWeight": "400" }],
+            "title-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline-md": ["22px", { "lineHeight": "26px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md-medium": ["15px", { "lineHeight": "22.5px", "fontWeight": "500" }],
+            "display-lg": ["30px", { "lineHeight": "33px", "letterSpacing": "-0.02em", "fontWeight": "800" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton-shimmer {
+      background: linear-gradient(90deg, #F4F2EC 25%, #ECE9E1 50%, #F4F2EC 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.6s infinite linear;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .skeleton-shimmer { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-background text-ink-900 font-body-md text-body-md antialiased min-h-screen pb-24">
+<header class="sticky top-0 z-40 flex justify-between items-center w-full px-margin md:px-margin-desktop py-3 bg-surface dark:bg-inverse-surface shadow-sm dark:shadow-none">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-xl bg-tea-100 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">storefront</span>
+</div>
+<span class="font-title-sm text-title-sm font-extrabold tracking-tight text-ink-900 dark:text-inverse-on-surface">DukaanDost</span>
+</div>
+<button aria-label="Settings" class="w-11 h-11 rounded-xl flex items-center justify-center text-ink-600 hover:bg-tea-50 hover:text-primary active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</header>
+<main class="max-w-md mx-auto px-margin pt-5 space-y-8">
+<div class="space-y-1">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sunken text-ink-600 font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-tea-600"></span>
+        Design System Showcase
+      </span>
+<h1 class="font-headline-md text-headline-md text-ink-900">UI States &amp; Fallbacks</h1>
+<p class="font-body-md text-body-md text-ink-600">Consent, counter alerts, error cards, empty states, and feedback.</p>
+</div>
+<section aria-labelledby="section-consent" class="space-y-space-md">
+<h2 class="font-label-sm text-label-sm text-ink-600 tracking-wide" id="section-consent">1. CONSENT &amp; COUNTER STATES</h2>
+<div class="bg-surface border border-hairline rounded-xl p-space-lg shadow-[0_1px_2px_rgba(26,29,27,0.04),0_2px_8px_rgba(26,29,27,0.04)] space-y-4">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-center gap-2.5">
+<div class="w-10 h-10 rounded-xl bg-tea-100 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">photo_camera</span>
+</div>
+<div>
+<h3 class="font-title-sm text-title-sm text-ink-900">Confirm before saving</h3>
+<p class="font-label-sm text-label-sm text-ink-600">New customer face &amp; udhaar entry</p>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-tea-50 text-primary font-label-sm text-label-sm">₹500</span>
+</div>
+<div class="bg-sunken rounded-xl p-3.5 grid grid-cols-2 gap-3">
+<div>
+<p class="font-label-sm text-label-sm text-ink-600">Name</p>
+<p class="font-body-md-medium text-body-md-medium text-ink-900">Ramesh Kumar</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-ink-600">Phone</p>
+<p class="font-body-md-medium text-body-md-medium text-ink-900">+91 98765 43210</p>
+</div>
+</div>
+<p class="font-body-md-medium text-body-md-medium text-ink-900">Did the customer agree to save their photo?</p>
+<div class="flex flex-col gap-2.5">
+<button class="w-full h-12 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 hover:bg-primary active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+            Customer agrees, save
+          </button>
+<button class="w-full h-12 rounded-xl border border-strong-border bg-surface text-ink-900 font-label-lg text-label-lg hover:bg-sunken active:scale-95 transition-all duration-150" type="button">
+            Cancel
+          </button>
+</div>
+</div>
+<div class="bg-tea-50 border border-tea-100 rounded-xl p-3.5 flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-tea-100 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">verified_user</span>
+</div>
+<p class="font-body-md-medium text-body-md-medium text-primary">That's you, Meena. Not a customer, no dues shown.</p>
+</div>
+<div class="bg-warning-bg border border-secondary-container/40 rounded-xl p-3.5 flex items-center gap-3">
+<span class="relative flex h-3 w-3 shrink-0">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-container opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-warning"></span>
+</span>
+<p class="font-body-md-medium text-body-md-medium text-on-secondary-fixed">Connection lost. Reconnecting… attempt 2 of 5</p>
+</div>
+</section>
+<section aria-labelledby="section-errors" class="space-y-space-md">
+<h2 class="font-label-sm text-label-sm text-ink-600 tracking-wide" id="section-errors">2. FULL-PAGE ERROR CARDS</h2>
+<div class="bg-surface border border-hairline rounded-xl p-space-lg shadow-[0_1px_2px_rgba(26,29,27,0.04),0_2px_8px_rgba(26,29,27,0.04)] text-center space-y-4">
+<div class="flex items-center justify-center gap-1.5 font-display-lg text-display-lg text-ink-900">
+<span>4</span>
+<span class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-fixed flex items-center justify-center font-headline-md text-headline-md shadow-sm">₹</span>
+<span>4</span>
+</div>
+<div class="space-y-1">
+<h3 class="font-title-sm text-title-sm text-ink-900">We can't find that page</h3>
+<p class="font-body-md text-body-md text-ink-600">This link may be old or moved.</p>
+</div>
+<div class="flex gap-2.5 pt-1">
+<button class="flex-1 h-12 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary active:scale-95 transition-all duration-150" type="button">
+            Back to Counter
+          </button>
+<button class="flex-1 h-12 rounded-xl border border-strong-border bg-surface text-ink-900 font-label-lg text-label-lg hover:bg-sunken active:scale-95 transition-all duration-150" type="button">
+            Go to Dues
+          </button>
+</div>
+</div>
+<div class="bg-surface border border-hairline rounded-xl p-space-lg shadow-[0_1px_2px_rgba(26,29,27,0.04),0_2px_8px_rgba(26,29,27,0.04)] text-center space-y-4">
+<div class="w-12 h-12 rounded-full bg-sunken text-ink-600 flex items-center justify-center mx-auto">
+<span class="material-symbols-outlined">wifi_off</span>
+</div>
+<div class="space-y-1">
+<h3 class="font-title-sm text-title-sm text-ink-900">Can't reach your shop</h3>
+<p class="font-body-md text-body-md text-ink-600">Check your mobile data or Wi-Fi and try again.</p>
+</div>
+<button class="w-full h-12 rounded-xl bg-tea-100 text-primary font-label-lg text-label-lg flex items-center justify-center gap-2 hover:bg-tea-50 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">refresh</span>
+          Retry
+        </button>
+</div>
+<div class="bg-surface border border-hairline rounded-xl p-space-lg shadow-[0_1px_2px_rgba(26,29,27,0.04),0_2px_8px_rgba(26,29,27,0.04)] space-y-4">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-xl bg-error-bg text-error flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">no_photography</span>
+</div>
+<div>
+<h3 class="font-title-sm text-title-sm text-ink-900">Camera is blocked</h3>
+<p class="font-body-md text-body-md text-ink-600">Allow camera access to scan customers.</p>
+</div>
+</div>
+<ol class="bg-sunken rounded-xl p-3.5 space-y-2.5 font-body-md text-body-md text-ink-900">
+<li class="flex items-center gap-2.5">
+<span class="w-6 h-6 rounded-full bg-surface border border-hairline font-label-sm text-label-sm flex items-center justify-center shrink-0">1</span>
+<span>Tap the lock icon in your browser bar</span>
+</li>
+<li class="flex items-center gap-2.5">
+<span class="w-6 h-6 rounded-full bg-surface border border-hairline font-label-sm text-label-sm flex items-center justify-center shrink-0">2</span>
+<span>Set Camera permission to Allow</span>
+</li>
+<li class="flex items-center gap-2.5">
+<span class="w-6 h-6 rounded-full bg-surface border border-hairline font-label-sm text-label-sm flex items-center justify-center shrink-0">3</span>
+<span>Reload this page</span>
+</li>
+</ol>
+<div class="flex gap-2.5">
+<button class="flex-1 h-12 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary active:scale-95 transition-all duration-150" type="button">
+            Reload
+          </button>
+<button class="flex-1 h-12 rounded-xl border border-strong-border bg-surface text-ink-900 font-label-lg text-label-lg hover:bg-sunken active:scale-95 transition-all duration-150" type="button">
+            Use without camera
+          </button>
+</div>
+</div>
+</section>
+<section aria-labelledby="section-empty" class="space-y-space-md">
+<h2 class="font-label-sm text-label-sm text-ink-600 tracking-wide" id="section-empty">3. EMPTY &amp; LOADING STATES</h2>
+<div class="bg-surface border border-hairline rounded-xl p-space-lg shadow-[0_1px_2px_rgba(26,29,27,0.04),0_2px_8px_rgba(26,29,27,0.04)] text-center space-y-3">
+<div class="w-12 h-12 rounded-full bg-success-bg text-success flex items-center justify-center mx-auto">
+<span class="material-symbols-outlined">check_circle</span>
+</div>
+<div class="space-y-1">
+<h3 class="font-title-sm text-title-sm text-ink-900">Dues all clear</h3>
+<p class="font-body-md text-body-md text-ink-600">No udhaar pending. Every customer is paid up.</p>
+</div>
+</div>
+<div aria-label="Loading customer row" class="bg-surface border border-hairline rounded-xl p-4 shadow-[0_1px_2px_rgba(26,29,27,0.04),0_2px_8px_rgba(26,29,27,0.04)] flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 flex-1">
+<div class="w-11 h-11 rounded-full skeleton-shimmer shrink-0"></div>
+<div class="space-y-2 flex-1">
+<div class="h-3.5 w-32 rounded-full skeleton-shimmer"></div>
+<div class="h-3 w-20 rounded-full skeleton-shimmer"></div>
+</div>
+</div>
+<div class="h-7 w-16 rounded-full skeleton-shimmer shrink-0"></div>
+</div>
+</section>
+<section aria-labelledby="section-dialog" class="space-y-space-md">
+<h2 class="font-label-sm text-label-sm text-ink-600 tracking-wide" id="section-dialog">4. DIALOG &amp; TOASTS</h2>
+<div class="bg-surface border border-hairline rounded-xl p-space-lg shadow-[0_1px_2px_rgba(26,29,27,0.04),0_2px_8px_rgba(26,29,27,0.04)] space-y-4">
+<div class="space-y-1.5">
+<h3 class="font-title-sm text-title-sm text-ink-900">Forget this face?</h3>
+<p class="font-body-md text-body-md text-ink-600">DukaanDost will remove this customer's saved photo. Their ledger and past bills will stay safe.</p>
+</div>
+<div class="flex gap-2.5">
+<button class="flex-1 h-12 rounded-xl border border-error bg-surface text-error font-label-lg text-label-lg hover:bg-error-bg active:scale-95 transition-all duration-150" type="button">
+            Forget face
+          </button>
+<button class="flex-1 h-12 rounded-xl border border-strong-border bg-surface text-ink-900 font-label-lg text-label-lg hover:bg-sunken active:scale-95 transition-all duration-150" type="button">
+            Cancel
+          </button>
+</div>
+</div>
+<div class="flex flex-col items-center gap-2.5 pt-1">
+<div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-ink-900 text-surface shadow-md font-label-lg text-label-lg">
+<span class="material-symbols-outlined text-[18px] text-success">check_circle</span>
+<span>Saved</span>
+</div>
+<div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-error text-on-error shadow-md font-label-lg text-label-lg">
+<span class="material-symbols-outlined text-[18px]">error</span>
+<span>Couldn't save.</span>
+<button class="underline underline-offset-2 font-label-lg text-label-lg" type="button">Retry</button>
+</div>
+</div>
+</section>
+</main>
+<nav aria-label="Primary" class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-space-sm py-space-xs bg-surface dark:bg-inverse-surface shadow-sm dark:shadow-none">
+<a class="flex flex-col items-center justify-center text-ink-600 dark:text-ink-400 px-3 py-1.5 rounded-xl hover:bg-tea-50 hover:text-primary active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-sm text-label-sm">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-ink-600 dark:text-ink-400 px-3 py-1.5 rounded-xl hover:bg-tea-50 hover:text-primary active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined">mic</span>
+<span class="font-label-sm text-label-sm">Voice</span>
+</a>
+<a class="flex flex-col items-center justify-center text-ink-600 dark:text-ink-400 px-3 py-1.5 rounded-xl hover:bg-tea-50 hover:text-primary active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="font-label-sm text-label-sm">Ledger</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-tea-100 dark:bg-primary-container text-primary dark:text-on-primary-container rounded-xl px-3 py-1.5 active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">settings</span>
+<span class="font-label-sm text-label-sm">Settings</span>
+</a>
+</nav>
+</body></html>

@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Settings — DukaanDost</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-container": "#0b5d4f",
+            "surface-dim": "#dbdad7",
+            "background": "#faf9f6",
+            "ink-900": "#1A1D1B",
+            "tertiary-fixed-dim": "#ffb4a2",
+            "on-tertiary-container": "#ffb4a1",
+            "on-surface-variant": "#3f4946",
+            "surface-container-high": "#e9e8e5",
+            "on-secondary-fixed-variant": "#643f00",
+            "on-secondary": "#ffffff",
+            "on-secondary-fixed": "#2a1800",
+            "on-surface": "#1a1c1a",
+            "secondary-container": "#ffb54d",
+            "warning": "#A56608",
+            "surface-container": "#efeeeb",
+            "on-primary-fixed": "#00201a",
+            "sunken": "#F4F2EC",
+            "ink-400": "#8D928E",
+            "success": "#1E8A4C",
+            "inverse-surface": "#2f312f",
+            "on-tertiary-fixed": "#380d04",
+            "strong-border": "#DDD9CE",
+            "primary-fixed-dim": "#8ed4c2",
+            "surface-container-lowest": "#ffffff",
+            "gold-100": "#FCF1DC",
+            "hairline": "#ECE9E1",
+            "tertiary-fixed": "#ffdad2",
+            "surface-bright": "#faf9f6",
+            "tertiary": "#612c1e",
+            "tea-50": "#F1F8F6",
+            "secondary": "#845400",
+            "tea-600": "#0F7461",
+            "secondary-fixed": "#ffddb6",
+            "secondary-fixed-dim": "#ffb959",
+            "error-bg": "#FBEAE7",
+            "on-error": "#ffffff",
+            "on-primary-container": "#8dd3c1",
+            "inverse-primary": "#8ed4c2",
+            "ink-600": "#5B615D",
+            "primary": "#004439",
+            "on-tertiary": "#ffffff",
+            "tertiary-container": "#7d4233",
+            "surface-container-low": "#f4f3f1",
+            "surface-variant": "#e3e2e0",
+            "success-bg": "#E5F4EB",
+            "outline-variant": "#bec9c4",
+            "on-primary": "#ffffff",
+            "on-background": "#1a1c1a",
+            "error-container": "#ffdad6",
+            "surface-container-highest": "#e3e2e0",
+            "warning-bg": "#FCF1DC",
+            "surface-tint": "#1f695b",
+            "outline": "#6f7976",
+            "inverse-on-surface": "#f1f1ee",
+            "on-secondary-container": "#714800",
+            "error": "#C0392B",
+            "surface": "#FFFFFF",
+            "on-primary-fixed-variant": "#005144",
+            "tea-100": "#E3F1ED",
+            "primary-fixed": "#a9f0de",
+            "on-tertiary-fixed-variant": "#6f3728",
+            "on-error-container": "#93000a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1.125rem",
+            "space-lg": "1.375rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1.125rem",
+            "space-xl": "2.5rem",
+            "gutter": "1.125rem",
+            "margin-desktop": "2.5rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-md-medium": ["Inter"],
+            "label-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "body-md": ["Inter"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "title-sm": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-lg": ["15px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-sm": ["12.5px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md-medium": ["15px", { "lineHeight": "22.5px", "fontWeight": "500" }],
+            "label-md": ["13.5px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-md": ["22px", { "lineHeight": "26px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["15px", { "lineHeight": "22.5px", "fontWeight": "400" }],
+            "display-lg": ["30px", { "lineHeight": "33px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+            "title-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      animation: wavePulse 1.2s ease-in-out infinite;
+      transform-origin: center;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+    @media (prefers-reduced-motion: reduce) {
+      .wave-bar { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased pb-36 md:pb-28">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 flex justify-between items-center w-full px-margin md:px-margin-desktop py-3 bg-surface shadow-sm">
+<div class="flex items-center gap-3">
+<div aria-hidden="true" class="w-9 h-9 rounded-xl bg-primary-container text-on-primary flex items-center justify-center font-headline-md text-title-sm shadow-sm">
+        दु
+      </div>
+<span class="font-title-sm text-title-sm font-extrabold tracking-tight text-ink-900">DukaanDost</span>
+</div>
+<!-- Desktop Navigation -->
+<nav aria-label="Primary navigation" class="hidden md:flex items-center gap-2">
+<a class="px-4 py-2 rounded-xl font-label-md text-label-md text-ink-600 hover:bg-tea-50 hover:text-primary transition-all duration-150 flex items-center gap-2" href="#home">
+<span class="material-symbols-outlined text-[20px]">home</span>
+<span>Home</span>
+</a>
+<a class="px-4 py-2 rounded-xl font-label-md text-label-md text-ink-600 hover:bg-tea-50 hover:text-primary transition-all duration-150 flex items-center gap-2" href="#voice">
+<span class="material-symbols-outlined text-[20px]">mic</span>
+<span>Voice</span>
+</a>
+<a class="px-4 py-2 rounded-xl font-label-md text-label-md text-ink-600 hover:bg-tea-50 hover:text-primary transition-all duration-150 flex items-center gap-2" href="#ledger">
+<span class="material-symbols-outlined text-[20px]">receipt_long</span>
+<span>Ledger</span>
+</a>
+<a aria-current="page" class="px-4 py-2 rounded-xl font-label-lg text-label-lg bg-tea-100 text-primary transition-all duration-150 flex items-center gap-2" href="#settings">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+<button aria-label="Storefront overview" class="w-11 h-11 rounded-xl flex items-center justify-center text-ink-600 hover:bg-tea-50 hover:text-primary active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">storefront</span>
+</button>
+</header>
+<!-- Horizontally scrolling section pills -->
+<div class="sticky top-[60px] z-30 bg-background/95 backdrop-blur-sm py-3 px-margin md:px-margin-desktop">
+<div aria-label="Settings sections" class="max-w-[820px] mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar" role="tablist">
+<a class="section-pill shrink-0 px-4 py-2.5 rounded-full font-label-md text-label-md bg-primary-container text-on-primary transition-all duration-150" data-pill="shop-profile" href="#shop-profile">
+        Shop &amp; profile
+      </a>
+<a class="section-pill shrink-0 px-4 py-2.5 rounded-full font-label-md text-label-md bg-surface text-ink-600 border border-hairline hover:bg-tea-50 hover:text-primary transition-all duration-150" data-pill="language" href="#language">
+        Language
+      </a>
+<a class="section-pill shrink-0 px-4 py-2.5 rounded-full font-label-md text-label-md bg-surface text-ink-600 border border-hairline hover:bg-tea-50 hover:text-primary transition-all duration-150" data-pill="wake-phrase" href="#wake-phrase">
+        Wake phrase
+      </a>
+<a class="section-pill shrink-0 px-4 py-2.5 rounded-full font-label-md text-label-md bg-surface text-ink-600 border border-hairline hover:bg-tea-50 hover:text-primary transition-all duration-150" data-pill="voice-section" href="#voice-section">
+        Voice
+      </a>
+<a class="section-pill shrink-0 px-4 py-2.5 rounded-full font-label-md text-label-md bg-surface text-ink-600 border border-hairline hover:bg-tea-50 hover:text-primary transition-all duration-150" data-pill="privacy" href="#privacy">
+        Privacy
+      </a>
+<a class="section-pill shrink-0 px-4 py-2.5 rounded-full font-label-md text-label-md bg-surface text-ink-600 border border-hairline hover:bg-tea-50 hover:text-primary transition-all duration-150" data-pill="about" href="#about">
+        About
+      </a>
+</div>
+</div>
+<!-- Main Content -->
+<main class="max-w-[820px] mx-auto px-margin md:px-margin-desktop pt-2 space-y-5">
+<!-- Hero Card -->
+<section class="bg-surface rounded-[24px] p-space-lg border border-hairline shadow-[0_1px_2px_rgba(26,29,27,0.04),0_2px_8px_rgba(26,29,27,0.04)] flex items-center gap-4">
+<div class="w-16 h-16 rounded-full bg-tea-100 text-primary flex items-center justify-center font-headline-md text-headline-md shrink-0 border border-tea-100">
+        MP
+      </div>
+<div class="min-w-0">
+<h1 class="font-headline-md text-headline-md text-ink-900 truncate" id="hero-shop-name">Meena Kirana Store</h1>
+<p class="font-body-md text-body-md text-ink-600 mt-0.5" id="hero-subtitle">Meena Patil · Hindi</p>
+</div>
+</section>
+<!-- 1. Shop & profile -->
+<section class="scroll-mt-32 bg-surface rounded-[24px] p-space-lg border border-hairline shadow-[0_1px_2px_rgba(26,29,27,0.04),0_2px_8px_rgba(26,29,27,0.04)]" id="shop-profile">
+<div class="flex items-start gap-3.5 mb-5">
+<div class="w-11 h-11 rounded-xl bg-tea-100 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">storefront</span>
+</div>
+<div>
+<h2 class="font-title-sm text-title-sm text-ink-900">Shop &amp; profile</h2>
+<p class="font-body-md text-body-md text-ink-600">How your shop appears on bills and voice greetings.</p>
+</div>
+</div>
+<div class="space-y-4">
+<div>
+<label class="block font-label-md text-label-md text-ink-900 mb-1.5" for="shop-name">Shop name</label>
+<input class="dirty-watch w-full h-[52px] px-4 rounded-[14px] border-[1.5px] border-strong-border bg-surface font-body-lg text-body-lg text-ink-900 focus:outline-none focus:border-tea-600 focus:ring-4 focus:ring-tea-600/15 transition-all duration-150" id="shop-name" type="text" value="Meena Kirana Store"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-ink-900 mb-1.5" for="owner-name">Your name</label>
+<input class="dirty-watch w-full h-[52px] px-4 rounded-[14px] border-[1.5px] border-strong-border bg-surface font-body-lg text-body-lg text-ink-900 focus:outline-none focus:border-tea-600 focus:ring-4 focus:ring-tea-600/15 transition-all duration-150" id="owner-name" type="text" value="Meena Patil"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-ink-900 mb-1.5" for="mobile-number">Mobile number</label>
+<div class="relative flex items-center">
+<span class="absolute left-4 font-body-md-medium text-body-md-medium text-ink-600 select-none">+91</span>
+<input class="w-full h-[52px] pl-14 pr-4 rounded-[14px] border-[1.5px] border-hairline bg-sunken font-body-lg text-body-lg text-ink-600 cursor-not-allowed" disabled="" id="mobile-number" type="tel" value="98765 43210"/>
+</div>
+<p class="font-label-sm text-label-sm text-ink-600 mt-1.5">Your login ID</p>
+</div>
+</div>
+</section>
+<!-- 2. Language -->
+<section class="scroll-mt-32 bg-surface rounded-[24px] p-space-lg border border-hairline shadow-[0_1px_2px_rgba(26,29,27,0.04),0_2px_8px_rgba(26,29,27,0.04)]" id="language">
+<div class="flex items-start gap-3.5 mb-5">
+<div class="w-11 h-11 rounded-xl bg-tea-100 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">translate</span>
+</div>
+<div>
+<h2 class="font-title-sm text-title-sm text-ink-900">Language</h2>
+<p class="font-body-md text-body-md text-ink-600">Choose the language you speak most at the counter.</p>
+</div>
+</div>
+<div class="space-y-4">
+<div>
+<label class="block font-label-md text-label-md text-ink-900 mb-1.5" for="primary-language">Primary language</label>
+<select class="dirty-watch w-full h-[52px] px-4 rounded-[14px] border-[1.5px] border-strong-border bg-surface font-body-lg text-body-lg text-ink-900 focus:outline-none focus:border-tea-600 focus:ring-4 focus:ring-tea-600/15 transition-all duration-150" id="primary-language">
+<option selected="" value="Hindi">Hindi</option>
+<option value="Hinglish">Hinglish</option>
+<option value="Marathi">Marathi</option>
+<option value="English">English</option>
+<option value="Tamil">Tamil</option>
+<option value="Telugu">Telugu</option>
+<option value="Bengali">Bengali</option>
+<option value="Gujarati">Gujarati</option>
+<option value="Kannada">Kannada</option>
+<option value="Malayalam">Malayalam</option>
+<option value="Punjabi (beta)">Punjabi (beta)</option>
+<option value="Urdu (beta)">Urdu (beta)</option>
+</select>
+</div>
+<div class="bg-tea-50 border border-tea-100 rounded-[14px] p-3.5 flex items-start gap-3">
+<span class="material-symbols-outlined text-[20px] text-primary shrink-0 mt-0.5">info</span>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Pant understands mixed Hindi and English words like "sugar 2 kilo" or "udhar likho" automatically.
+          </p>
+</div>
+</div>
+</section>
+<!-- 3. Wake phrase -->
+<section class="scroll-mt-32 bg-surface rounded-[24px] p-space-lg border border-hairline shadow-[0_1px_2px_rgba(26,29,27,0.04),0_2px_8px_rgba(26,29,27,0.04)]" id="wake-phrase">
+<div class="flex items-start gap-3.5 mb-5">
+<div class="w-11 h-11 rounded-xl bg-tea-100 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">record_voice_over</span>
+</div>
+<div>
+<h2 class="font-title-sm text-title-sm text-ink-900">Wake phrase</h2>
+<p class="font-body-md text-body-md text-ink-600">The words that wake Pant up when your hands are busy.</p>
+</div>
+</div>
+<!-- Dark Ink Phrase Card -->
+<div class="bg-ink-900 text-on-primary rounded-[18px] p-5 mb-5 flex items-center justify-between gap-4">
+<div>
+<span class="block font-label-sm text-label-sm text-ink-400 mb-1">Say this to start</span>
+<p class="font-headline-md text-headline-md tracking-tight">
+            “<span id="live-greeting">Hey</span> <span class="text-secondary-container" id="live-wake-name">Pant</span>”
+          </p>
+</div>
+<div aria-hidden="true" class="flex items-center gap-1 h-8 px-2">
+<span class="wave-bar w-1 h-4 bg-secondary-container rounded-full"></span>
+<span class="wave-bar w-1 h-7 bg-secondary-container rounded-full"></span>
+<span class="wave-bar w-1 h-5 bg-secondary-container rounded-full"></span>
+<span class="wave-bar w-1 h-8 bg-secondary-container rounded-full"></span>
+<span class="wave-bar w-1 h-4 bg-secondary-container rounded-full"></span>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+<div>
+<label class="block font-label-md text-label-md text-ink-900 mb-1.5" for="greeting-select">Greeting</label>
+<select class="dirty-watch w-full h-[52px] px-4 rounded-[14px] border-[1.5px] border-strong-border bg-surface font-body-lg text-body-lg text-ink-900 focus:outline-none focus:border-tea-600 focus:ring-4 focus:ring-tea-600/15 transition-all duration-150" id="greeting-select">
+<option selected="" value="Hey">Hey</option>
+<option value="Hello">Hello</option>
+<option value="Namaste">Namaste</option>
+<option value="Suno">Suno</option>
+</select>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-ink-900 mb-1.5" for="wake-name">Name</label>
+<input class="dirty-watch w-full h-[52px] px-4 rounded-[14px] border-[1.5px] border-strong-border bg-surface font-body-lg text-body-lg text-ink-900 focus:outline-none focus:border-tea-600 focus:ring-4 focus:ring-tea-600/15 transition-all duration-150" id="wake-name" type="text" value="Pant"/>
+</div>
+</div>
+<div class="mb-4">
+<label class="block font-label-md text-label-md text-ink-900 mb-1.5" for="sounds-like">Also sounds like</label>
+<input class="dirty-watch w-full h-[52px] px-4 rounded-[14px] border-[1.5px] border-strong-border bg-surface font-body-lg text-body-lg text-ink-900 focus:outline-none focus:border-tea-600 focus:ring-4 focus:ring-tea-600/15 transition-all duration-150" id="sounds-like" placeholder="e.g. Panth, Punt" type="text" value="Panth, Punt"/>
+</div>
+<div class="flex flex-wrap gap-3 mb-4">
+<button class="h-[48px] px-5 rounded-[14px] bg-tea-100 text-primary font-label-lg text-label-lg hover:bg-tea-50 active:scale-95 transition-all duration-150 flex items-center gap-2" id="check-phrase-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">spellcheck</span>
+<span>Check phrase</span>
+</button>
+<button class="h-[48px] px-5 rounded-[14px] border border-strong-border bg-surface text-ink-900 font-label-lg text-label-lg hover:bg-sunken active:scale-95 transition-all duration-150 flex items-center gap-2" id="test-mic-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">mic</span>
+<span>Test with my mic</span>
+</button>
+</div>
+<!-- Result strip with 4-segment strength meter -->
+<div class="bg-sunken rounded-[14px] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-success">check_circle</span>
+<span class="font-body-md-medium text-body-md-medium text-ink-900" id="phrase-status-text">Clear &amp; easy to hear in a busy shop</span>
+</div>
+<div aria-label="Phrase strength: 4 out of 4" class="flex items-center gap-1.5 shrink-0">
+<span class="w-6 h-2 rounded-full bg-success"></span>
+<span class="w-6 h-2 rounded-full bg-success"></span>
+<span class="w-6 h-2 rounded-full bg-success"></span>
+<span class="w-6 h-2 rounded-full bg-success"></span>
+</div>
+</div>
+</section>
+<!-- 4. Pant's voice -->
+<section class="scroll-mt-32 bg-surface rounded-[24px] p-space-lg border border-hairline shadow-[0_1px_2px_rgba(26,29,27,0.04),0_2px_8px_rgba(26,29,27,0.04)]" id="voice-section">
+<div class="flex items-start gap-3.5 mb-5">
+<div class="w-11 h-11 rounded-xl bg-tea-100 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">graphic_eq</span>
+</div>
+<div>
+<h2 class="font-title-sm text-title-sm text-ink-900">Pant's voice</h2>
+<p class="font-body-md text-body-md text-ink-600">Pick a voice that sounds natural to you.</p>
+</div>
+</div>
+<!-- Segmented control -->
+<div aria-label="Filter voices by gender" class="inline-flex p-1 rounded-full bg-sunken mb-5" role="tablist">
+<button class="voice-filter-btn px-4 py-2 rounded-full font-label-md text-label-md bg-surface text-ink-900 shadow-sm transition-all duration-150" data-filter="all" type="button">All</button>
+<button class="voice-filter-btn px-4 py-2 rounded-full font-label-md text-label-md text-ink-600 hover:text-ink-900 transition-all duration-150" data-filter="female" type="button">Female</button>
+<button class="voice-filter-btn px-4 py-2 rounded-full font-label-md text-label-md text-ink-600 hover:text-ink-900 transition-all duration-150" data-filter="male" type="button">Male</button>
+</div>
+<!-- Voice cards radiogroup -->
+<div aria-label="Select Pant's voice" class="space-y-3" role="radiogroup">
+<!-- Selected voice -->
+<div aria-checked="true" class="voice-card cursor-pointer rounded-[16px] p-3.5 border-[1.5px] border-tea-600 bg-tea-50/50 flex items-center justify-between gap-3 transition-all duration-150" data-gender="female" data-voice="kavya" role="radio" tabindex="0">
+<div class="flex items-center gap-3.5">
+<button aria-label="Preview Kavya's voice" class="play-voice-btn w-11 h-11 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0 hover:opacity-90 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+<div>
+<p class="font-label-lg text-label-lg text-ink-900">Kavya</p>
+<p class="font-body-md text-body-md text-ink-600">Female · Calm and clear</p>
+</div>
+</div>
+<span class="radio-dot w-5 h-5 rounded-full border-2 border-tea-600 flex items-center justify-center shrink-0">
+<span class="w-2.5 h-2.5 rounded-full bg-tea-600"></span>
+</span>
+</div>
+<div aria-checked="false" class="voice-card cursor-pointer rounded-[16px] p-3.5 border border-hairline bg-surface hover:bg-sunken/50 flex items-center justify-between gap-3 transition-all duration-150" data-gender="male" data-voice="arjun" role="radio" tabindex="0">
+<div class="flex items-center gap-3.5">
+<button aria-label="Preview Arjun's voice" class="play-voice-btn w-11 h-11 rounded-full bg-tea-100 text-primary flex items-center justify-center shrink-0 hover:bg-tea-50 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+<div>
+<p class="font-label-lg text-label-lg text-ink-900">Arjun</p>
+<p class="font-body-md text-body-md text-ink-600">Male · Warm and steady</p>
+</div>
+</div>
+<span class="radio-dot w-5 h-5 rounded-full border-2 border-strong-border flex items-center justify-center shrink-0"></span>
+</div>
+<div aria-checked="false" class="voice-card cursor-pointer rounded-[16px] p-3.5 border border-hairline bg-surface hover:bg-sunken/50 flex items-center justify-between gap-3 transition-all duration-150" data-gender="female" data-voice="ananya" role="radio" tabindex="0">
+<div class="flex items-center gap-3.5">
+<button aria-label="Preview Ananya's voice" class="play-voice-btn w-11 h-11 rounded-full bg-tea-100 text-primary flex items-center justify-center shrink-0 hover:bg-tea-50 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+<div>
+<p class="font-label-lg text-label-lg text-ink-900">Ananya</p>
+<p class="font-body-md text-body-md text-ink-600">Female · Brisk and cheerful</p>
+</div>
+</div>
+<span class="radio-dot w-5 h-5 rounded-full border-2 border-strong-border flex items-center justify-center shrink-0"></span>
+</div>
+</div>
+</section>
+<!-- 5. Privacy & your face -->
+<section class="scroll-mt-32 bg-surface rounded-[24px] p-space-lg border border-hairline shadow-[0_1px_2px_rgba(26,29,27,0.04),0_2px_8px_rgba(26,29,27,0.04)]" id="privacy">
+<div class="flex items-start gap-3.5 mb-5">
+<div class="w-11 h-11 rounded-xl bg-tea-100 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">verified_user</span>
+</div>
+<div>
+<h2 class="font-title-sm text-title-sm text-ink-900">Privacy &amp; your face</h2>
+<p class="font-body-md text-body-md text-ink-600">Optional face unlock so only you can open your ledger.</p>
+</div>
+</div>
+<div class="border border-dashed border-strong-border rounded-[18px] p-5 flex flex-col sm:flex-row items-center gap-5 mb-5 bg-sunken/40">
+<div class="w-[84px] h-[84px] rounded-full bg-sunken border border-hairline flex items-center justify-center text-ink-400 shrink-0">
+<span class="material-symbols-outlined text-[36px]">face</span>
+</div>
+<div class="text-center sm:text-left">
+<p class="font-body-md-medium text-body-md-medium text-ink-900 mb-3">No photo saved</p>
+<div class="flex flex-wrap justify-center sm:justify-start gap-2.5">
+<button class="h-[44px] px-4 rounded-[14px] bg-primary-container text-on-primary font-label-md text-label-md hover:opacity-95 active:scale-95 transition-all duration-150 flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">photo_camera</span>
+<span>Use camera</span>
+</button>
+<button class="h-[44px] px-4 rounded-[14px] border border-strong-border bg-surface text-ink-900 font-label-md text-label-md hover:bg-sunken active:scale-95 transition-all duration-150 flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">upload</span>
+<span>Upload</span>
+</button>
+</div>
+</div>
+</div>
+<ul class="space-y-3">
+<li class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-success shrink-0 mt-0.5">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Your photo stays on this phone and is never uploaded.</span>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-success shrink-0 mt-0.5">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Voice recordings are deleted right after your bill is saved.</span>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-success shrink-0 mt-0.5">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface-variant">You can remove your photo or lock data anytime.</span>
+</li>
+</ul>
+</section>
+<!-- 6. About -->
+<section class="scroll-mt-32 bg-surface rounded-[24px] p-space-lg border border-hairline shadow-[0_1px_2px_rgba(26,29,27,0.04),0_2px_8px_rgba(26,29,27,0.04)]" id="about">
+<div class="flex items-start gap-3.5 mb-5">
+<div class="w-11 h-11 rounded-xl bg-tea-100 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">info</span>
+</div>
+<div>
+<h2 class="font-title-sm text-title-sm text-ink-900">About</h2>
+<p class="font-body-md text-body-md text-ink-600">App details and account session.</p>
+</div>
+</div>
+<div class="divide-y divide-hairline mb-5">
+<div class="py-3 flex justify-between items-center gap-4">
+<span class="font-body-md text-body-md text-ink-600">App version</span>
+<span class="font-body-md-medium text-body-md-medium text-ink-900">2.4.1 (Build 108)</span>
+</div>
+<div class="py-3 flex justify-between items-center gap-4">
+<span class="font-body-md text-body-md text-ink-600">Last synced</span>
+<span class="font-body-md-medium text-body-md-medium text-ink-900">Today, 10:42 AM</span>
+</div>
+<div class="py-3 flex justify-between items-center gap-4">
+<span class="font-body-md text-body-md text-ink-600">Support</span>
+<span class="font-body-md-medium text-body-md-medium text-primary">1800-102-3456</span>
+</div>
+</div>
+<button class="h-[48px] px-5 rounded-[14px] border border-error text-error font-label-lg text-label-lg hover:bg-error-bg active:scale-95 transition-all duration-150 flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[20px]">logout</span>
+<span>Log out</span>
+</button>
+</section>
+</main>
+<!-- Floating Dark Save Bar -->
+<div class="fixed bottom-[76px] md:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2.25rem)] max-w-[680px] bg-ink-900 text-on-primary rounded-[18px] px-4 py-3 shadow-lg flex items-center justify-between gap-3 transition-all duration-200" id="save-bar">
+<span class="font-body-md-medium text-body-md-medium text-inverse-on-surface">You have unsaved changes</span>
+<div class="flex items-center gap-2 shrink-0">
+<button class="h-[40px] px-3.5 rounded-[12px] text-ink-400 hover:text-on-primary font-label-md text-label-md active:scale-95 transition-all duration-150" id="discard-btn" type="button">
+        Discard
+      </button>
+<button class="h-[40px] px-4 rounded-[12px] bg-secondary-container text-on-secondary-fixed font-label-lg text-label-lg hover:opacity-95 active:scale-95 transition-all duration-150" id="save-btn" type="button">
+        Save changes
+      </button>
+</div>
+</div>
+<!-- Toast notification -->
+<div aria-live="polite" class="fixed bottom-24 md:bottom-20 left-1/2 -translate-x-1/2 z-50 bg-ink-900 text-on-primary px-5 py-2.5 rounded-full font-label-md text-label-md shadow-lg opacity-0 pointer-events-none transition-opacity duration-200" id="toast" role="status">
+    Changes saved
+  </div>
+<!-- BottomNavBar (Mobile only) -->
+<nav aria-label="Bottom navigation" class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-space-sm py-space-xs bg-surface shadow-sm">
+<a class="flex flex-col items-center justify-center text-ink-600 px-3 py-1.5 hover:bg-tea-50 hover:text-primary active:scale-95 transition-all duration-150 rounded-xl" href="#home">
+<span class="material-symbols-outlined text-[22px]">home</span>
+<span class="font-label-sm text-label-sm mt-0.5">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-ink-600 px-3 py-1.5 hover:bg-tea-50 hover:text-primary active:scale-95 transition-all duration-150 rounded-xl" href="#voice">
+<span class="material-symbols-outlined text-[22px]">mic</span>
+<span class="font-label-sm text-label-sm mt-0.5">Voice</span>
+</a>
+<a class="flex flex-col items-center justify-center text-ink-600 px-3 py-1.5 hover:bg-tea-50 hover:text-primary active:scale-95 transition-all duration-150 rounded-xl" href="#ledger">
+<span class="material-symbols-outlined text-[22px]">receipt_long</span>
+<span class="font-label-sm text-label-sm mt-0.5">Ledger</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-tea-100 text-primary rounded-xl px-3 py-1.5 active:scale-95 transition-all duration-150" href="#settings">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">settings</span>
+<span class="font-label-sm text-label-sm mt-0.5">Settings</span>
+</a>
+</nav>
+<script>
+    // Section pills active state
+    const pills = document.querySelectorAll('.section-pill');
+    pills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        pills.forEach(p => {
+          p.classList.remove('bg-primary-container', 'text-on-primary');
+          p.classList.add('bg-surface', 'text-ink-600', 'border', 'border-hairline');
+        });
+        pill.classList.remove('bg-surface', 'text-ink-600', 'border', 'border-hairline');
+        pill.classList.add('bg-primary-container', 'text-on-primary');
+      });
+    });
+
+    // Live wake phrase preview
+    const greetingSelect = document.getElementById('greeting-select');
+    const wakeNameInput = document.getElementById('wake-name');
+    const liveGreeting = document.getElementById('live-greeting');
+    const liveWakeName = document.getElementById('live-wake-name');
+
+    greetingSelect.addEventListener('change', () => {
+      liveGreeting.textContent = greetingSelect.value;
+    });
+    wakeNameInput.addEventListener('input', () => {
+      liveWakeName.textContent = wakeNameInput.value.trim() || 'Pant';
+    });
+
+    // Voice filter segmented control
+    const filterBtns = document.querySelectorAll('.voice-filter-btn');
+    const voiceCards = document.querySelectorAll('.voice-card');
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => {
+          b.classList.remove('bg-surface', 'text-ink-900', 'shadow-sm');
+          b.classList.add('text-ink-600');
+        });
+        btn.classList.add('bg-surface', 'text-ink-900', 'shadow-sm');
+        btn.classList.remove('text-ink-600');
+
+        const filter = btn.dataset.filter;
+        voiceCards.forEach(card => {
+          if (filter === 'all' || card.dataset.gender === filter) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    // Voice card radio selection
+    voiceCards.forEach(card => {
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('.play-voice-btn')) return;
+        voiceCards.forEach(c => {
+          c.setAttribute('aria-checked', 'false');
+          c.classList.remove('border-[1.5px]', 'border-tea-600', 'bg-tea-50/50');
+          c.classList.add('border', 'border-hairline', 'bg-surface');
+          const dot = c.querySelector('.radio-dot');
+          dot.classList.remove('border-tea-600');
+          dot.classList.add('border-strong-border');
+          dot.innerHTML = '';
+        });
+        card.setAttribute('aria-checked', 'true');
+        card.classList.remove('border', 'border-hairline', 'bg-surface');
+        card.classList.add('border-[1.5px]', 'border-tea-600', 'bg-tea-50/50');
+        const dot = card.querySelector('.radio-dot');
+        dot.classList.remove('border-strong-border');
+        dot.classList.add('border-tea-600');
+        dot.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-tea-600"></span>';
+        showSaveBar();
+      });
+    });
+
+    // Play voice preview toggle
+    document.querySelectorAll('.play-voice-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const icon = btn.querySelector('.material-symbols-outlined');
+        const isPlaying = icon.textContent.trim() === 'pause';
+        document.querySelectorAll('.play-voice-btn .material-symbols-outlined').forEach(i => {
+          i.textContent = 'play_arrow';
+        });
+        if (!isPlaying) {
+          icon.textContent = 'pause';
+          setTimeout(() => { icon.textContent = 'play_arrow'; }, 2000);
+        }
+      });
+    });
+
+    // Save bar & Toast
+    const saveBar = document.getElementById('save-bar');
+    const toast = document.getElementById('toast');
+
+    function showSaveBar() {
+      saveBar.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+    }
+
+    function hideSaveBar() {
+      saveBar.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      setTimeout(() => toast.classList.add('opacity-0'), 2400);
+    }
+
+    document.querySelectorAll('.dirty-watch').forEach(el => {
+      el.addEventListener('input', showSaveBar);
+      el.addEventListener('change', showSaveBar);
+    });
+
+    document.getElementById('save-btn').addEventListener('click', () => {
+      hideSaveBar();
+      showToast('Settings saved');
+    });
+
+    document.getElementById('discard-btn').addEventListener('click', () => {
+      hideSaveBar();
+      showToast('Changes discarded');
+    });
+  </script>
+</body></html>

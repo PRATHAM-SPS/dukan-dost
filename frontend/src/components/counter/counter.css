@@ -1,0 +1,23 @@
+.cnt-video { transform: scaleX(-1); }
+.cnt-guide b { border-color: #ffb54d; transition: border-color .2s; }
+.scanning .cnt-guide b { border-color: #7ee2a0; }
+/* compositor-only animations (transform/opacity): they must never force the live video to re-layout or re-blur */
+.cnt-scanline { display: none; background: #7ee2a0; will-change: transform; }
+.scanning .cnt-scanline { display: block; animation: cnt-sweep 1.2s ease-in-out infinite alternate; }
+@keyframes cnt-sweep { from { transform: translateY(0); } to { transform: translateY(var(--cnt-h, 280px)); } }
+.cnt-video { will-change: transform; }
+.cnt-flash { opacity: 0; }
+.cnt-flash.go { animation: cnt-flash .35s ease-out; }
+@keyframes cnt-flash { from { opacity: .8; } to { opacity: 0; } }
+.cnt-meter i { display: block; width: 4px; height: 100%; border-radius: 2px; background: rgba(255,255,255,.35); transform: scaleY(.2); transform-origin: bottom; transition: transform .08s; }
+.cnt-meter.on i { background: #fff; }
+.cnt-seg button[aria-pressed="true"] { background: #fff; color: #1A1D1B; box-shadow: 0 1px 2px rgba(26,29,27,.12); }
+.cnt-seg button[aria-pressed="true"] .sub { color: #5B615D; }
+.cnt-seg button:disabled { opacity: .6; }
+.cnt-bubble { white-space: pre-wrap; overflow-wrap: anywhere; }
+.cnt-dialog::backdrop { background: rgba(26,29,27,.45); }
+@media (prefers-reduced-motion: reduce) {
+  .scanning .cnt-scanline { animation: none; transform: translateY(calc(var(--cnt-h, 280px) / 2)); }
+  .cnt-flash.go { animation: none; }
+  .cnt-root * { transition-duration: .01ms !important; }
+}

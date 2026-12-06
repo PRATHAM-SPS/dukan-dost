@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DukaanDost · Design: Login, Register, Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   DUKAANDOST · "Chai" design system v1  (light, minimal, phone first)
+   All tokens are new. Nothing is inherited from the old dashboard CSS.
+   ===================================================================== */
+:root{
+  /* surfaces */
+  --canvas:#FBFAF7;          /* warm paper, page background */
+  --surface:#FFFFFF;         /* cards, inputs */
+  --sunken:#F4F2EC;          /* wells, segmented tracks */
+  --hairline:#ECE9E1;        /* borders */
+  --hairline-strong:#DDD9CE;
+  /* ink */
+  --ink-900:#1A1D1B;
+  --ink-600:#5B615D;
+  --ink-400:#8D928E;
+  /* brand: deep tea green */
+  --tea-700:#0B5D4F;
+  --tea-600:#0F7461;
+  --tea-100:#E3F1ED;
+  --tea-50:#F1F8F6;
+  /* accent: marigold, used sparingly */
+  --gold-500:#E9A23B;
+  --gold-100:#FCF1DC;
+  /* feedback */
+  --ok:#1E8A4C;  --ok-bg:#E5F4EB;
+  --warn:#A56608; --warn-bg:#FCF1DC;
+  --bad:#C0392B; --bad-bg:#FBEAE7;
+  /* shape + depth */
+  --r-sm:10px; --r-md:14px; --r-lg:20px; --r-xl:28px; --r-pill:999px;
+  --shadow-1:0 1px 2px rgba(26,29,27,.04),0 2px 8px rgba(26,29,27,.04);
+  --shadow-2:0 2px 4px rgba(26,29,27,.04),0 12px 32px rgba(26,29,27,.08);
+  --ring:0 0 0 4px rgba(15,116,97,.16);
+  /* type */
+  --font-display:"Plus Jakarta Sans","Hind",system-ui,sans-serif;
+  --font-body:"Inter","Hind",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.5 var(--font-body);color:var(--ink-900);background:#E9E6DE;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:none;box-shadow:var(--ring)}
+h1,h2,h3{font-family:var(--font-display);margin:0;letter-spacing:-.02em}
+
+/* ---------- presenter bar (not part of the design) ---------- */
+.present{position:sticky;top:0;z-index:50;display:flex;gap:12px;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;padding:10px 16px;background:rgba(26,29,27,.92);color:#fff;backdrop-filter:blur(8px)}
+.present b{font-family:var(--font-display);font-size:14px}
+.tabs,.dev{display:flex;gap:4px;background:rgba(255,255,255,.1);padding:3px;border-radius:var(--r-pill)}
+.tabs button,.dev button{padding:6px 14px;border-radius:var(--r-pill);font-size:13px;font-weight:600;color:#cfd3d0}
+.tabs button[aria-pressed=true],.dev button[aria-pressed=true]{background:#fff;color:var(--ink-900)}
+.stage-wrap{padding:24px 12px 48px;display:flex;justify-content:center}
+.stage{width:100%;max-width:1180px;background:var(--canvas);border-radius:24px;box-shadow:var(--shadow-2);
+  overflow:hidden;container-type:inline-size;container-name:stage;min-height:760px;transition:max-width .25s}
+.stage.mobile{max-width:400px}
+.screen{display:none;min-height:760px}.screen.on{display:block}
+
+/* ---------- shared atoms ---------- */
+.logo{display:flex;align-items:center;gap:10px;font:800 19px var(--font-display);letter-spacing:-.03em}
+.logo i{width:36px;height:36px;border-radius:11px;background:var(--tea-700);color:#fff;display:grid;place-items:center;
+  font:700 18px "Hind",sans-serif;font-style:normal}
+.field{display:grid;gap:6px}
+.field>label{font-weight:600;font-size:13.5px}
+.field .opt{font-weight:500;color:var(--ink-400);margin-left:4px}
+.input{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;background:var(--surface);
+  border:1.5px solid var(--hairline-strong);border-radius:var(--r-md);transition:.15s}
+.input:focus-within{border-color:var(--tea-600);box-shadow:var(--ring)}
+.input input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;font-size:16px}
+.input input::placeholder{color:var(--ink-400)}
+.input svg{width:20px;height:20px;color:var(--ink-400);flex:none}
+.input .pre{font-weight:600;color:var(--ink-600);padding-right:10px;border-right:1.5px solid var(--hairline);}
+.input .eye{padding:6px;margin-right:-6px;border-radius:8px}
+.input .eye:hover{background:var(--sunken)}
+.help{font-size:12.5px;color:var(--ink-400)}
+.err{font-size:12.5px;color:var(--bad);display:none}
+.field.bad .input{border-color:var(--bad)}.field.bad .err{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border-radius:var(--r-md);
+  font-weight:600;font-size:15px;transition:.15s;border:1.5px solid transparent;white-space:nowrap}
+.btn.primary{background:var(--tea-700);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 4px 12px rgba(11,93,79,.22)}
+.btn.primary:hover{background:var(--tea-600)}
+.btn.primary:active{transform:translateY(1px)}
+.btn.ghost{background:var(--surface);border-color:var(--hairline-strong)}
+.btn.ghost:hover{border-color:var(--tea-600);color:var(--tea-700)}
+.btn.soft{background:var(--tea-100);color:var(--tea-700)}
+.btn.soft:hover{background:#d5eae4}
+.btn.danger{color:var(--bad);background:var(--surface);border-color:var(--hairline-strong)}
+.btn.danger:hover{background:var(--bad-bg);border-color:#f0c4be}
+.btn.sm{height:38px;padding:0 14px;font-size:13.5px;border-radius:var(--r-sm)}
+.btn.block{width:100%;height:54px;font-size:16px}
+.btn svg{width:18px;height:18px}
+.link{color:var(--tea-700);font-weight:600;text-decoration:none}
+.link:hover{text-decoration:underline}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:var(--r-pill);font-size:12px;font-weight:600}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.chip.gold{background:var(--gold-100);color:var(--warn)}
+.chip.tea{background:var(--tea-100);color:var(--tea-700)}
+
+/* ---------- auth layout ---------- */
+.auth{display:grid;grid-template-columns:1fr;min-height:760px}
+.auth-side{display:none;position:relative;padding:48px;background:var(--tea-50);overflow:hidden;
+  border-right:1px solid var(--hairline)}
+.auth-main{display:flex;flex-direction:column;padding:24px 22px 32px;max-width:520px;width:100%;margin:0 auto}
+.auth-main .logo{margin-bottom:28px}
+.auth-main h1{font-size:30px;line-height:1.1;font-weight:800;margin-bottom:8px}
+.auth-main .sub{color:var(--ink-600);margin:0 0 26px}
+.form{display:grid;gap:18px}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.divider{display:flex;align-items:center;gap:12px;color:var(--ink-400);font-size:12.5px;margin:6px 0}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--hairline)}
+.switch-line{margin-top:auto;padding-top:28px;text-align:center;color:var(--ink-600)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--ink-600);cursor:pointer}
+.check input{appearance:none;width:22px;height:22px;flex:none;border:1.5px solid var(--hairline-strong);border-radius:7px;
+  background:var(--surface);display:grid;place-items:center;margin:0;cursor:pointer;transition:.15s}
+.check input:checked{background:var(--tea-700);border-color:var(--tea-700)}
+.check input:checked:after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.check input:focus-visible{box-shadow:var(--ring)}
+
+/* brand panel art */
+.side-copy h2{font-size:34px;line-height:1.1;font-weight:800;max-width:420px;margin:56px 0 12px}
+.side-copy p{color:var(--ink-600);max-width:380px;margin:0 0 32px;font-size:16px}
+.mock{position:relative;width:min(380px,100%);margin-top:8px}
+.mock .c{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow-2)}
+.mock .c1{transform:rotate(-2deg)}
+.mock .c2{position:absolute;right:-18px;bottom:-54px;width:230px;transform:rotate(3deg);padding:14px}
+.mock .who{display:flex;gap:12px;align-items:center}
+.mock .av{width:44px;height:44px;border-radius:50%;background:var(--gold-100);color:var(--warn);display:grid;place-items:center;font:700 17px var(--font-display)}
+.mock .amt{font:800 30px var(--font-display);letter-spacing:-.03em;margin:12px 0 2px}
+.mock small{color:var(--ink-400)}
+.wave{display:flex;gap:3px;align-items:center;height:28px;margin-top:8px}
+.wave i{width:4px;border-radius:4px;background:var(--tea-600);animation:w 1.2s ease-in-out infinite}
+.wave i:nth-child(odd){background:var(--gold-500)}
+@keyframes w{0%,100%{height:6px}50%{height:26px}}
+@media (prefers-reduced-motion:reduce){.wave i{animation:none;height:14px}}
+.points{display:grid;gap:14px;margin-top:80px;padding:0;list-style:none}
+.points li{display:flex;gap:12px;align-items:flex-start;color:var(--ink-600)}
+.points b{color:var(--ink-900);display:block}
+.points .ic{width:36px;height:36px;border-radius:11px;background:var(--surface);border:1px solid var(--hairline);display:grid;place-items:center;flex:none;color:var(--tea-700)}
+.points .ic svg{width:18px;height:18px}
+
+@container stage (min-width:860px){
+  .auth{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .auth-side{display:block}
+  .auth-main{padding:48px 56px;justify-content:flex-start}
+  .auth-main.center{justify-content:center}
+}
+
+/* avatar uploader */
+.uploader{display:flex;align-items:center;gap:18px;padding:16px;border:1.5px dashed var(--hairline-strong);border-radius:var(--r-lg);background:var(--surface);transition:.15s}
+.uploader.drag{border-color:var(--tea-600);background:var(--tea-50)}
+.avatar{width:84px;height:84px;border-radius:50%;background:var(--sunken);display:grid;place-items:center;color:var(--ink-400);
+  overflow:hidden;flex:none;border:3px solid var(--surface);box-shadow:0 0 0 1.5px var(--hairline-strong);position:relative}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar svg{width:34px;height:34px}
+.uploader .t{display:grid;gap:8px;min-width:0}
+.uploader .t b{font-size:14.5px}
+.uploader .acts{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- settings ---------- */
+.set{display:grid;grid-template-columns:1fr}
+.set-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--hairline);background:var(--canvas);position:sticky;top:0;z-index:5}
+.set-head .logo{font-size:17px}
+.set-head .logo i{width:32px;height:32px;font-size:16px}
+.set-head .sp{flex:1}
+.pillnav{display:flex;gap:4px;background:var(--sunken);padding:4px;border-radius:var(--r-pill)}
+.pillnav a{padding:7px 14px;border-radius:var(--r-pill);font-size:13.5px;font-weight:600;color:var(--ink-600);text-decoration:none}
+.pillnav a.on{background:var(--surface);color:var(--ink-900);box-shadow:var(--shadow-1)}
+.pillnav{display:none}
+.set-body{display:grid;grid-template-columns:1fr;gap:0}
+.snav{display:flex;gap:8px;overflow-x:auto;padding:14px 18px;scrollbar-width:none;position:sticky;top:65px;z-index:4;background:var(--canvas);border-bottom:1px solid var(--hairline)}
+.snav::-webkit-scrollbar{display:none}
+.snav button{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:var(--r-pill);white-space:nowrap;font-weight:600;font-size:13.5px;color:var(--ink-600);
+  background:var(--surface);border:1.5px solid var(--hairline)}
+.snav button svg{width:17px;height:17px}
+.snav button[aria-current=true]{background:var(--tea-700);color:#fff;border-color:var(--tea-700)}
+.content{padding:20px 18px 120px;display:grid;gap:18px;min-width:0}
+.hero{display:flex;align-items:center;gap:16px;padding:20px;border-radius:var(--r-xl);background:linear-gradient(135deg,var(--tea-50),#fff 70%);border:1px solid var(--hairline)}
+.hero .avatar{width:68px;height:68px}
+.hero h1{font-size:22px;line-height:1.2;font-weight:800}
+.hero p{margin:2px 0 0;color:var(--ink-600);font-size:14px}
+.panel{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--r-xl);box-shadow:var(--shadow-1);scroll-margin-top:140px}
+.panel-h{display:flex;gap:14px;align-items:flex-start;padding:22px 22px 0}
+.panel-h .ic{width:42px;height:42px;border-radius:13px;background:var(--tea-100);color:var(--tea-700);display:grid;place-items:center;flex:none}
+.panel-h .ic svg{width:22px;height:22px}
+.panel-h h2{font-size:18px;font-weight:700}
+.panel-h p{margin:2px 0 0;color:var(--ink-600);font-size:13.5px}
+.panel-b{padding:20px 22px 22px;display:grid;gap:18px}
+.g2{display:grid;gap:16px;grid-template-columns:1fr}
+.callout{display:flex;gap:10px;padding:12px 14px;border-radius:var(--r-md);font-size:13.5px;background:var(--tea-50);color:var(--tea-700);border:1px solid var(--tea-100)}
+.callout svg{width:18px;height:18px;flex:none;margin-top:1px}
+.callout.gold{background:var(--gold-100);color:var(--warn);border-color:#f6e2bb}
+.select{position:relative}
+.select select{appearance:none;width:100%;height:52px;padding:0 44px 0 14px;border-radius:var(--r-md);border:1.5px solid var(--hairline-strong);background:var(--surface);font-size:16px}
+.select select:focus{outline:none;border-color:var(--tea-600);box-shadow:var(--ring)}
+.select:after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;border:solid var(--ink-400);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+
+/* wake phrase */
+.phrase{padding:22px;border-radius:var(--r-lg);background:var(--ink-900);color:#fff;display:grid;gap:6px;text-align:center}
+.phrase small{color:#a9afab;letter-spacing:.08em;text-transform:uppercase;font-size:11.5px;font-weight:600}
+.phrase b{font:800 28px var(--font-display);letter-spacing:-.02em}
+.phrase b em{font-style:normal;color:var(--gold-500)}
+.phrase .wave{justify-content:center;margin-top:4px}
+.phrase .wave i{background:#6fd0bb}.phrase .wave i:nth-child(odd){background:var(--gold-500)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.result{display:none;padding:12px 14px;border-radius:var(--r-md);font-size:13.5px;background:var(--sunken)}
+.result.on{display:block}
+.meter{display:flex;gap:4px;margin-top:8px}.meter i{flex:1;height:6px;border-radius:6px;background:var(--hairline-strong)}
+.meter i.f{background:var(--ok)}
+
+/* voices */
+.seg{display:inline-flex;background:var(--sunken);padding:4px;border-radius:var(--r-pill);align-self:flex-start}
+.seg button{padding:7px 16px;border-radius:var(--r-pill);font-weight:600;font-size:13.5px;color:var(--ink-600)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink-900);box-shadow:var(--shadow-1)}
+.voices{display:grid;gap:12px;grid-template-columns:1fr}
+.voice{display:flex;align-items:center;gap:14px;padding:14px;border-radius:var(--r-lg);border:1.5px solid var(--hairline);background:var(--surface);cursor:pointer;transition:.15s;text-align:left;width:100%}
+.voice:hover{border-color:var(--hairline-strong)}
+.voice[aria-checked=true]{border-color:var(--tea-600);background:var(--tea-50);box-shadow:var(--ring)}
+.play{width:46px;height:46px;border-radius:50%;background:var(--tea-100);color:var(--tea-700);display:grid;place-items:center;flex:none;transition:.15s}
+.play svg{width:18px;height:18px}
+.play:hover{background:var(--tea-600);color:#fff}
+.voice.playing .play{background:var(--tea-700);color:#fff}
+.voice .meta{flex:1;min-width:0}
+.voice .meta b{display:block;font-size:15.5px}
+.voice .meta span{color:var(--ink-600);font-size:13px}
+.radio{width:24px;height:24px;border-radius:50%;border:2px solid var(--hairline-strong);display:grid;place-items:center;flex:none}
+.voice[aria-checked=true] .radio{border-color:var(--tea-700);background:var(--tea-700)}
+.voice[aria-checked=true] .radio:after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+
+/* privacy / face */
+.faceRow{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.facts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.facts li{display:flex;gap:10px;color:var(--ink-600);font-size:13.5px}
+.facts svg{width:18px;height:18px;color:var(--ok);flex:none;margin-top:2px}
+.cam{display:none;position:relative;border-radius:var(--r-lg);overflow:hidden;background:#111;aspect-ratio:4/3;max-width:420px}
+.cam.on{display:block}
+.cam .oval{position:absolute;inset:12% 26%;border:3px solid rgba(255,255,255,.85);border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.cam span{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#fff;font-size:13px}
+.about{display:grid;gap:0}
+.about div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--hairline);font-size:14px}
+.about div:last-child{border:0}.about span{color:var(--ink-600)}
+
+/* save bar */
+.savebar{position:sticky;bottom:14px;margin:0 14px;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 18px;border-radius:var(--r-lg);
+  background:var(--ink-900);color:#fff;box-shadow:var(--shadow-2);transform:translateY(140%);transition:transform .25s;z-index:6;justify-content:space-between}
+.savebar.on{transform:none}
+.savebar span{font-size:14px;font-weight:500}
+.savebar .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
+.savebar .btn.primary{background:var(--gold-500);color:var(--ink-900);box-shadow:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:var(--ink-900);color:#fff;padding:12px 18px;border-radius:var(--r-pill);font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99;display:flex;gap:8px;align-items:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast svg{width:18px;height:18px;color:#6fd0bb}
+
+@container stage (min-width:860px){
+  .pillnav{display:flex}
+  .set-head{padding:16px 40px}
+  .set-body{grid-template-columns:260px minmax(0,1fr);align-items:start}
+  .snav{flex-direction:column;overflow:visible;position:sticky;top:98px;padding:28px 0 28px 40px;border:0;background:none;gap:4px}
+  .snav button{border:0;background:none;border-radius:var(--r-md);padding:12px 14px;font-size:14.5px}
+  .snav button:hover{background:var(--sunken)}
+  .snav button[aria-current=true]{background:var(--tea-100);color:var(--tea-700)}
+  .content{padding:28px 40px 120px 32px;max-width:820px}
+  .g2{grid-template-columns:1fr 1fr}
+  .voices{grid-template-columns:1fr 1fr}
+  .savebar{margin:0 40px 0 auto;width:min(520px,calc(100% - 80px));bottom:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="present">
+  <b>DukaanDost · Design v1 · "Chai"</b>
+  <div class="tabs" role="group" aria-label="Screen">
+    <button data-s="login" aria-pressed="true">Login</button>
+    <button data-s="register" aria-pressed="false">Register</button>
+    <button data-s="settings" aria-pressed="false">Settings</button>
+  </div>
+  <div class="dev" role="group" aria-label="Device">
+    <button data-d="desktop" aria-pressed="true">Desktop</button>
+    <button data-d="mobile" aria-pressed="false">Phone</button>
+  </div>
+</div>
+
+<!-- SVG icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.6 4-5.2 7.5-5.2s6.3 1.6 7.5 5.2"/></symbol>
+    <symbol id="i-shop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5l1.5-5h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 005.3 0 2.7 2.7 0 005.4 0 2.7 2.7 0 005.3 0"/><path d="M5.5 12.5V20h13v-7.5"/><path d="M10 20v-4.5h4V20"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 016.5 6h1.2l1.3-2h6l1.3 2h1.2A2.5 2.5 0 0120 8.5v9A2.5 2.5 0 0117.5 20h-11A2.5 2.5 0 014 17.5z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.4-3 8-7.5 9.5-4.5-1.5-7.5-5.1-7.5-9.5V6z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 001.5.9l10.5-6.5a1 1 0 000-1.8L9.5 4.6A1 1 0 008 5.5z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h10a3 3 0 013 3V20H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h10"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/></symbol>
+  </defs>
+</svg>
+
+<div class="stage-wrap"><div class="stage" id="stage">
+
+<!-- =============================== LOGIN =============================== -->
+<section class="screen on" id="s-login" aria-label="Login">
+  <div class="auth">
+    <aside class="auth-side">
+      <div class="logo"><i>दु</i> DukaanDost</div>
+      <div class="side-copy">
+        <h2>Your shop's ledger, now in your voice.</h2>
+        <p>Say “Ramesh ko 500 udhaar” and it's written down. No typing, no registers, no mistakes.</p>
+      </div>
+      <div class="mock" aria-hidden="true">
+        <div class="c c1">
+          <div class="who"><span class="av">र</span><div><b>Ramesh</b><br><small>Last paid 9 days ago</small></div></div>
+          <div class="amt">₹1,250</div><small>Udhaar balance</small>
+        </div>
+        <div class="c c2"><small>Listening…</small><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      </div>
+    </aside>
+    <main class="auth-main center">
+      <div class="logo"><i>दु</i> DukaanDost</div>
+      <h1>Welcome back</h1>
+      <p class="sub">Log in to open your shop counter.</p>
+      <form class="form" id="loginForm" novalidate>
+        <div class="field" id="lf-phone">
+          <label for="lphone">Mobile number</label>
+          <div class="input"><span class="pre">+91</span>
+            <input id="lphone" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="98765 43210">
+          </div>
+          <span class="err">Enter a 10-digit mobile number.</span>
+        </div>
+        <div class="field" id="lf-pass">
+          <div class="row-between"><label for="lpass">Password</label><a class="link" href="#" style="font-size:13.5px" data-toast="Password reset link will be sent by SMS.">Forgot?</a></div>
+          <div class="input">
+            <svg><use href="#i-lock"/></svg>
+            <input id="lpass" type="password" autocomplete="current-password" placeholder="Your password">
+            <button type="button" class="eye" aria-label="Show password" data-eye="lpass"><svg><use href="#i-eye"/></svg></button>
+          </div>
+          <span class="err">Enter your password.</span>
+        </div>
+        <label class="check"><input type="checkbox" checked> Keep me logged in on this device</label>
+        <button class="btn primary block" type="submit">Log in</button>
+      </form>
+      <div class="switch-line">New to DukaanDost? <a href="#" class="link" data-go="register">Register your shop</a></div>
+    </main>
+  </div>
+</section>
+
+<!-- ============================== REGISTER ============================== -->
+<section class="screen" id="s-register" aria-label="Register as shop owner">
+  <div class="auth">
+    <aside class="auth-side">
+      <div class="logo"><i>दु</i> DukaanDost</div>
+      <div class="side-copy">
+        <h2>Set up your shop in under a minute.</h2>
+        <p>Four details and you're ready to talk to your counter.</p>
+      </div>
+      <ul class="points">
+        <li><span class="ic"><svg><use href="#i-mic"/></svg></span><div><b>Speak in your language</b>Hindi, Marathi, Tamil, English and more.</div></li>
+        <li><span class="ic"><svg><use href="#i-shield"/></svg></span><div><b>You approve everything</b>Nothing is sent to customers until you say yes.</div></li>
+        <li><span class="ic"><svg><use href="#i-lock"/></svg></span><div><b>Private by design</b>Your data stays with your shop.</div></li>
+      </ul>
+    </aside>
+    <main class="auth-main">
+      <div class="logo"><i>दु</i> DukaanDost</div>
+      <h1>Register your shop</h1>
+      <p class="sub">Create your shop owner account.</p>
+      <form class="form" id="regForm" novalidate>
+        <div class="field">
+          <label>Profile picture <span class="opt">Optional</span></label>
+          <div class="uploader" id="drop">
+            <div class="avatar" id="rAvatar" aria-live="polite"><svg><use href="#i-user"/></svg></div>
+            <div class="t">
+              <b id="rAvTitle">Add your photo</b>
+              <span class="help">It helps the counter camera tell you apart from customers.</span>
+              <div class="acts">
+                <label class="btn soft sm" style="cursor:pointer"><svg><use href="#i-image"/></svg>Upload<input type="file" id="rFile" accept="image/*" hidden></label>
+                <button type="button" class="btn ghost sm" data-toast="Camera opens on a real device."><svg><use href="#i-camera"/></svg>Take photo</button>
+                <button type="button" class="btn ghost sm" id="rRemove" hidden>Remove</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="field" id="rf-owner">
+          <label for="rowner">Owner name</label>
+          <div class="input"><svg><use href="#i-user"/></svg><input id="rowner" autocomplete="name" placeholder="e.g. Meena Patil"></div>
+          <span class="err">Please enter your name.</span>
+        </div>
+        <div class="field" id="rf-shop">
+          <label for="rshop">Shop name</label>
+          <div class="input"><svg><use href="#i-shop"/></svg><input id="rshop" autocomplete="organization" placeholder="e.g. Meena Kirana Store"></div>
+          <span class="err">Please enter your shop name.</span>
+        </div>
+        <div class="field" id="rf-phone">
+          <label for="rphone">Mobile number</label>
+          <div class="input"><span class="pre">+91</span><input id="rphone" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="98765 43210"></div>
+          <span class="help">This is your login ID.</span>
+          <span class="err">Enter a 10-digit mobile number.</span>
+        </div>
+        <div class="field" id="rf-pass">
+          <label for="rpass">Create password</label>
+          <div class="input"><svg><use href="#i-lock"/></svg><input id="rpass" type="password" autocomplete="new-password" placeholder="At least 6 characters">
+            <button type="button" class="eye" aria-label="Show password" data-eye="rpass"><svg><use href="#i-eye"/></svg></button></div>
+          <span class="err">Use at least 6 characters.</span>
+        </div>
+        <label class="check"><input type="checkbox" id="rTerms"> <span>I agree to the <a class="link" href="#">Terms</a> and <a class="link" href="#">Privacy Policy</a>.</span></label>
+        <button class="btn primary block" type="submit">Create my shop</button>
+      </form>
+      <div class="switch-line">Already registered? <a href="#" class="link" data-go="login">Log in</a></div>
+    </main>
+  </div>
+</section>
+
+<!-- ============================== SETTINGS ============================== -->
+<section class="screen" id="s-settings" aria-label="Settings">
+  <div class="set">
+    <header class="set-head">
+      <div class="logo"><i>दु</i> DukaanDost</div>
+      <div class="sp"></div>
+      <nav class="pillnav" aria-label="Pages"><a href="#">Counter</a><a href="#">Dues</a><a href="#" class="on">Settings</a></nav>
+    </header>
+    <div class="set-body">
+      <nav class="snav" id="snav" aria-label="Settings sections">
+        <button data-t="p-profile" aria-current="true"><svg><use href="#i-shop"/></svg>Shop &amp; profile</button>
+        <button data-t="p-lang" aria-current="false"><svg><use href="#i-globe"/></svg>Language</button>
+        <button data-t="p-wake" aria-current="false"><svg><use href="#i-mic"/></svg>Wake phrase</button>
+        <button data-t="p-voice" aria-current="false"><svg><use href="#i-wave"/></svg>Voice</button>
+        <button data-t="p-privacy" aria-current="false"><svg><use href="#i-shield"/></svg>Privacy</button>
+        <button data-t="p-about" aria-current="false"><svg><use href="#i-info"/></svg>About</button>
+      </nav>
+
+      <div class="content" id="content">
+        <div class="hero">
+          <div class="avatar" id="heroAv"><span style="font:700 26px var(--font-display);color:var(--tea-700)">M</span></div>
+          <div><h1 id="heroShop">Meena Kirana Store</h1><p id="heroOwner">Meena Patil · Hindi</p></div>
+        </div>
+
+        <section class="panel" id="p-profile">
+          <div class="panel-h"><span class="ic"><svg><use href="#i-shop"/></svg></span><div><h2>Shop &amp; profile</h2><p>How your shop appears to you and in messages to customers.</p></div></div>
+          <div class="panel-b">
+            <div class="g2">
+              <div class="field"><label for="shopName">Shop name</label><div class="input"><svg><use href="#i-shop"/></svg><input id="shopName" value="Meena Kirana Store" data-dirty></div></div>
+              <div class="field"><label for="ownerName">Your name</label><div class="input"><svg><use href="#i-user"/></svg><input id="ownerName" value="Meena Patil" data-dirty></div></div>
+            </div>
+            <div class="field"><label for="phoneS">Mobile number</label><div class="input"><span class="pre">+91</span><input id="phoneS" value="98765 43210" disabled></div><span class="help">Your login ID. Contact support to change it.</span></div>
+          </div>
+        </section>
+
+        <section class="panel" id="p-lang">
+          <div class="panel-h"><span class="ic"><svg><use href="#i-globe"/></svg></span><div><h2>Language</h2><p>The language Pant speaks to you by default.</p></div></div>
+          <div class="panel-b">
+            <div class="field"><label for="lang">Primary language</label>
+              <div class="select"><select id="lang" data-dirty>
+                <option>Hindi · हिन्दी</option><option>Hinglish</option><option>Marathi · मराठी</option><option>English (India)</option>
+                <option>Tamil · தமிழ்</option><option>Telugu · తెలుగు</option><option>Bengali · বাংলা</option><option>Gujarati · ગુજરાતી</option>
+                <option>Kannada · ಕನ್ನಡ</option><option>Malayalam · മലയാളം</option><option>Punjabi · ਪੰਜਾਬੀ (beta)</option><option>Urdu · اردو (beta)</option>
+              </select></div>
+            </div>
+            <div class="callout"><svg><use href="#i-info"/></svg><span>Pant also understands any other Indian language you speak and switches by itself. Options ending in “-lish” reply in English letters.</span></div>
+          </div>
+        </section>
+
+        <section class="panel" id="p-wake">
+          <div class="panel-h"><span class="ic"><svg><use href="#i-mic"/></svg></span><div><h2>Wake phrase</h2><p>Pant sleeps until it hears this. While asleep, nothing leaves your shop.</p></div></div>
+          <div class="panel-b">
+            <div class="phrase"><small>Say this to wake your assistant</small><b id="phrase">Hey <em>Pant</em></b>
+              <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+            <div class="g2">
+              <div class="field"><label for="wPrefix">Greeting</label>
+                <div class="select"><select id="wPrefix" data-dirty><option>Hey</option><option>Hi</option><option>Hello</option><option>Ok</option></select></div></div>
+              <div class="field"><label for="wName">Name <span class="opt">English letters</span></label>
+                <div class="input"><input id="wName" value="Pant" maxlength="20" data-dirty></div></div>
+            </div>
+            <div class="field"><label for="wSounds">Also sounds like <span class="opt">Optional</span></label>
+              <div class="input"><input id="wSounds" value="paint, punt, point" data-dirty></div>
+              <span class="help">Other ways your accent may say the name, separated by commas.</span></div>
+            <div class="actions">
+              <button class="btn soft" id="wCheck" type="button"><svg><use href="#i-check"/></svg>Check phrase</button>
+              <button class="btn ghost" id="wMic" type="button"><svg><use href="#i-mic"/></svg>Test with my mic</button>
+            </div>
+            <div class="result" id="wResult" role="status" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section class="panel" id="p-voice">
+          <div class="panel-h"><span class="ic"><svg><use href="#i-wave"/></svg></span><div><h2 id="vTitle">Pant's voice</h2><p>Tap ▶ to listen, then tap a card to choose.</p></div></div>
+          <div class="panel-b">
+            <div class="seg" role="group" aria-label="Filter voices">
+              <button data-g="all" aria-pressed="true">All</button><button data-g="female" aria-pressed="false">Female</button><button data-g="male" aria-pressed="false">Male</button>
+            </div>
+            <div class="voices" id="voices" role="radiogroup" aria-label="Voice"></div>
+          </div>
+        </section>
+
+        <section class="panel" id="p-privacy">
+          <div class="panel-h"><span class="ic"><svg><use href="#i-shield"/></svg></span><div><h2>Privacy &amp; your face</h2><p>So the camera never mistakes you for a customer.</p></div></div>
+          <div class="panel-b">
+            <div class="faceRow">
+              <div class="avatar" id="pAvatar" style="width:92px;height:92px"><svg><use href="#i-user"/></svg></div>
+              <div style="flex:1;min-width:200px"><b id="pTitle">No photo saved</b><br><span class="help" id="pHint">Add a clear photo of your face, looking straight ahead.</span>
+                <div class="actions" style="margin-top:12px" id="pActs">
+                  <button class="btn soft sm" id="pCam" type="button"><svg><use href="#i-camera"/></svg>Use camera</button>
+                  <label class="btn ghost sm" style="cursor:pointer"><svg><use href="#i-image"/></svg>Upload<input type="file" id="pFile" accept="image/*" hidden></label>
+                  <button class="btn danger sm" id="pDel" type="button" hidden>Remove</button>
+                </div></div>
+            </div>
+            <div class="cam" id="cam"><div class="oval"></div><span>Fit your face in the oval</span></div>
+            <ul class="facts">
+              <li><svg><use href="#i-check"/></svg>Only a numeric face fingerprint and a small thumbnail are stored, never the full photo.</li>
+              <li><svg><use href="#i-check"/></svg>While asleep, your microphone is checked on this device only.</li>
+              <li><svg><use href="#i-check"/></svg>Customers are saved only after they agree.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="panel" id="p-about">
+          <div class="panel-h"><span class="ic"><svg><use href="#i-info"/></svg></span><div><h2>About</h2><p>Quick facts about your counter.</p></div></div>
+          <div class="panel-b"><div class="about">
+            <div><span>Wake phrase</span><b id="aPhrase">Hey Pant</b></div>
+            <div><span>Goes to sleep after</span><b>25 quiet seconds</b></div>
+            <div><span>Voice mode</span><b>Premium · Gemini Live</b></div>
+            <div><span>Changes apply</span><b>Next “Start counter”</b></div>
+          </div>
+          <button class="btn danger" type="button" data-toast="Logged out.">Log out</button></div>
+        </section>
+      </div>
+    </div>
+    <div class="savebar" id="savebar" role="region" aria-label="Unsaved changes">
+      <span>You have unsaved changes</span>
+      <div class="actions"><button class="btn ghost sm" id="discard" type="button">Discard</button><button class="btn primary sm" id="save" type="button">Save changes</button></div>
+    </div>
+  </div>
+</section>
+
+</div></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><svg><use href="#i-check"/></svg><span></span></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+function toast(m){const t=$('#toast');$('span',t).textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
+$$('[data-toast]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();toast(a.dataset.toast)}));
+
+/* presenter: screen + device */
+function show(s){$$('.screen').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));$$('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));window.scrollTo({top:0})}
+$$('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.s));
+$$('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();show(a.dataset.go)}));
+$$('.dev button').forEach(b=>b.onclick=()=>{$$('.dev button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#stage').classList.toggle('mobile',b.dataset.d==='mobile')});
+
+/* password eye */
+$$('[data-eye]').forEach(b=>b.onclick=()=>{const i=$('#'+b.dataset.eye);const h=i.type==='password';i.type=h?'text':'password';b.setAttribute('aria-label',h?'Hide password':'Show password')});
+/* digits only */
+['lphone','rphone'].forEach(id=>$('#'+id).addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'')));
+
+/* validation */
+function bad(id,cond){const f=$('#'+id);f.classList.toggle('bad',cond);return cond}
+$('#loginForm').onsubmit=e=>{e.preventDefault();
+  const a=bad('lf-phone',!/^\d{10}$/.test($('#lphone').value)), b=bad('lf-pass',!$('#lpass').value);
+  if(!a&&!b){toast('Logged in. Opening your counter…')}};
+$('#regForm').onsubmit=e=>{e.preventDefault();
+  const r=[bad('rf-owner',!$('#rowner').value.trim()),bad('rf-shop',!$('#rshop').value.trim()),bad('rf-phone',!/^\d{10}$/.test($('#rphone').value)),bad('rf-pass',$('#rpass').value.length<6)];
+  if(r.some(Boolean))return;
+  if(!$('#rTerms').checked)return toast('Please accept the terms to continue.');
+  toast('Shop created. Welcome, '+$('#rowner').value.trim().split(' ')[0]+'!')};
+$$('#regForm input,#loginForm input').forEach(i=>i.addEventListener('input',()=>i.closest('.field')?.classList.remove('bad')));
+
+/* image helper */
+function readImg(file,cb){if(!file||!file.type.startsWith('image/'))return toast('That file is not an image.');const r=new FileReader();r.onload=()=>cb(r.result);r.readAsDataURL(file)}
+/* register avatar */
+function setRegAv(src){const a=$('#rAvatar');a.replaceChildren();if(src){const i=new Image();i.src=src;i.alt='Your profile picture';a.append(i)}else a.innerHTML='<svg><use href="#i-user"/></svg>';
+  $('#rAvTitle').textContent=src?'Looking good!':'Add your photo';$('#rRemove').hidden=!src}
+$('#rFile').onchange=e=>readImg(e.target.files[0],setRegAv);$('#rRemove').onclick=()=>{setRegAv(null);$('#rFile').value=''};
+const drop=$('#drop');['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag')}));
+drop.addEventListener('drop',e=>readImg(e.dataTransfer.files[0],setRegAv));
+
+/* ---------------- settings ---------------- */
+const VOICES=[["Kore","Female","Calm and clear"],["Aoede","Female","Warm and friendly"],["Leda","Female","Youthful and bright"],["Zephyr","Female","Light and airy"],
+ ["Puck","Male","Upbeat and quick"],["Charon","Male","Deep and steady"],["Fenrir","Male","Confident"],["Orus","Male","Firm and formal"]];
+let voice="Kore",filter="all",playing=null,playT;
+function renderVoices(){const box=$('#voices');box.replaceChildren();
+  VOICES.filter(v=>filter==='all'||v[1].toLowerCase()===filter).forEach(([n,g,s])=>{
+    const d=document.createElement('div');d.className='voice'+(playing===n?' playing':'');d.setAttribute('role','radio');d.tabIndex=0;d.setAttribute('aria-checked',n===voice);
+    d.innerHTML=`<button type="button" class="play" aria-label="${playing===n?'Stop':'Preview'} ${n}"><svg><use href="#i-${playing===n?'stop':'play'}"/></svg></button>
+      <div class="meta"><b>${n}</b><span>${g} · ${s}</span></div><span class="radio"></span>`;
+    $('.play',d).onclick=e=>{e.stopPropagation();clearTimeout(playT);if(playing===n){playing=null}else{playing=n;playT=setTimeout(()=>{playing=null;renderVoices()},3000)}renderVoices()};
+    const pick=()=>{if(voice!==n){voice=n;markDirty()}renderVoices()};d.onclick=pick;d.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();pick()}};
+    box.append(d)})}
+$$('.seg button').forEach(b=>b.onclick=()=>{filter=b.dataset.g;$$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderVoices()});
+renderVoices();
+
+/* dirty tracking + save bar */
+const initial={};$$('[data-dirty]').forEach(i=>initial[i.id]=i.value);let initialVoice=voice;
+function markDirty(){const changed=$$('[data-dirty]').some(i=>i.value!==initial[i.id])||voice!==initialVoice;$('#savebar').classList.toggle('on',changed)}
+$$('[data-dirty]').forEach(i=>i.addEventListener('input',markDirty));$$('select[data-dirty]').forEach(i=>i.addEventListener('change',markDirty));
+$('#discard').onclick=()=>{$$('[data-dirty]').forEach(i=>i.value=initial[i.id]);voice=initialVoice;renderVoices();syncPhrase();syncHero();markDirty()};
+$('#save').onclick=()=>{$$('[data-dirty]').forEach(i=>initial[i.id]=i.value);initialVoice=voice;markDirty();toast('Saved. Applies from the next Start counter.')};
+
+/* live phrase + hero */
+function syncPhrase(){const n=$('#wName').value.trim()||'…',p=$('#wPrefix').value;$('#phrase').innerHTML=`${p} <em>${n.replace(/</g,'&lt;')}</em>`;$('#aPhrase').textContent=`${p} ${n}`;$('#vTitle').textContent=`${n}'s voice`;$('#wResult').classList.remove('on')}
+function syncHero(){$('#heroShop').textContent=$('#shopName').value||'Your shop';$('#heroOwner').textContent=`${$('#ownerName').value||'Owner'} · ${$('#lang').value.split(' ·')[0]}`;
+  if(!$('#heroAv img'))$('#heroAv span').textContent=($('#shopName').value||'?')[0].toUpperCase()}
+['wName','wPrefix'].forEach(id=>$('#'+id).addEventListener('input',syncPhrase));
+['shopName','ownerName','lang'].forEach(id=>$('#'+id).addEventListener('input',syncHero));
+function result(html){const r=$('#wResult');r.innerHTML=html;r.classList.add('on')}
+$('#wCheck').onclick=()=>{result('Checking with four test voices…');setTimeout(()=>result(`<b>“${$('#phrase').textContent}”: a good choice.</b> 4 of 4 test voices recognised it.<div class="meter"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div>`),900)};
+$('#wMic').onclick=()=>{result(`Listening for 4 seconds. Say “${$('#phrase').textContent}” now…`);setTimeout(()=>result(`<b>Heard it.</b> Your counter will wake.`),2200)};
+
+/* privacy photo */
+function setOwnerPhoto(src){const set=(el,s)=>{el.replaceChildren();if(s){const i=new Image();i.src=s;i.alt='Your photo';el.append(i)}};
+  set($('#pAvatar'),src);if(!src)$('#pAvatar').innerHTML='<svg><use href="#i-user"/></svg>';
+  if(src){set($('#heroAv'),src)}else{$('#heroAv').innerHTML='<span style="font:700 26px var(--font-display);color:var(--tea-700)">M</span>'}
+  $('#pTitle').textContent=src?'Photo saved':'No photo saved';$('#pHint').textContent=src?'The camera recognises you and skips your dues.':'Add a clear photo of your face, looking straight ahead.';
+  $('#pDel').hidden=!src;$('#cam').classList.remove('on')}
+$('#pFile').onchange=e=>readImg(e.target.files[0],s=>{setOwnerPhoto(s);toast('Your photo is saved.')});
+$('#pCam').onclick=()=>$('#cam').classList.toggle('on');
+$('#cam').onclick=()=>{$('#cam').classList.remove('on');toast('On a real device this takes the photo.')};
+$('#pDel').onclick=()=>{if(confirm('Remove your photo? The camera may then treat you as a new customer.')){setOwnerPhoto(null);toast('Photo removed.')}};
+
+/* section nav + scrollspy */
+$$('#snav button').forEach(b=>b.onclick=()=>$('#'+b.dataset.t).scrollIntoView({behavior:'smooth',block:'start'}));
+const secs=$$('.panel');const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)$$('#snav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===e.target.id))})},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>io.observe(s));
+</script>
+</body>
+</html>

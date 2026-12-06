@@ -1,0 +1,7 @@
+# Versions below are the ones the project was built and tested with.
+pipecat-ai[google,runner,webrtc,silero]==1.18.0
+asyncpg==0.32.0
+python-dotenv==1.2.4
+opencv-python-headless==4.14.0.94
+numpy==2.5.5
+vosk==0.3.44

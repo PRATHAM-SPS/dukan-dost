@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DukaanDost — Counter</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#3f4946",
+            "error-bg": "#FBEAE7",
+            "inverse-on-surface": "#f1f1ee",
+            "secondary": "#845400",
+            "error": "#C0392B",
+            "surface-tint": "#1f695b",
+            "on-secondary-fixed": "#2a1800",
+            "surface-container-highest": "#e3e2e0",
+            "on-tertiary": "#ffffff",
+            "ink-400": "#8D928E",
+            "on-primary-container": "#8dd3c1",
+            "tertiary": "#612c1e",
+            "on-surface": "#1a1c1a",
+            "on-error-container": "#93000a",
+            "on-secondary": "#ffffff",
+            "on-background": "#1a1c1a",
+            "tertiary-fixed": "#ffdad2",
+            "warning-bg": "#FCF1DC",
+            "on-error": "#ffffff",
+            "on-primary": "#ffffff",
+            "tea-100": "#E3F1ED",
+            "strong-border": "#DDD9CE",
+            "on-secondary-fixed-variant": "#643f00",
+            "surface-container-low": "#f4f3f1",
+            "on-tertiary-container": "#ffb4a1",
+            "on-primary-fixed-variant": "#005144",
+            "primary": "#004439",
+            "inverse-primary": "#8ed4c2",
+            "gold-100": "#FCF1DC",
+            "surface-container-lowest": "#ffffff",
+            "sunken": "#F4F2EC",
+            "surface-container-high": "#e9e8e5",
+            "tea-600": "#0F7461",
+            "surface-container": "#efeeeb",
+            "ink-600": "#5B615D",
+            "on-secondary-container": "#714800",
+            "on-tertiary-fixed": "#380d04",
+            "on-tertiary-fixed-variant": "#6f3728",
+            "secondary-container": "#ffb54d",
+            "tertiary-container": "#7d4233",
+            "success": "#1E8A4C",
+            "tertiary-fixed-dim": "#ffb4a2",
+            "error-container": "#ffdad6",
+            "inverse-surface": "#2f312f",
+            "secondary-fixed": "#ffddb6",
+            "background": "#faf9f6",
+            "surface-dim": "#dbdad7",
+            "surface-variant": "#e3e2e0",
+            "success-bg": "#E5F4EB",
+            "surface": "#FFFFFF",
+            "hairline": "#ECE9E1",
+            "primary-container": "#0b5d4f",
+            "surface-bright": "#faf9f6",
+            "primary-fixed-dim": "#8ed4c2",
+            "ink-900": "#1A1D1B",
+            "tea-50": "#F1F8F6",
+            "on-primary-fixed": "#00201a",
+            "warning": "#A56608",
+            "primary-fixed": "#a9f0de",
+            "outline": "#6f7976",
+            "outline-variant": "#bec9c4",
+            "secondary-fixed-dim": "#ffb959"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1.125rem",
+            "gutter": "1.125rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2.5rem",
+            "margin": "1.125rem",
+            "space-lg": "1.375rem",
+            "margin-desktop": "2.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "title-sm": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "body-lg": ["Inter"],
+            "body-md-medium": ["Inter"],
+            "display-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-lg": ["15px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-md": ["13.5px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "label-sm": ["12.5px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["15px", { "lineHeight": "22.5px", "fontWeight": "400" }],
+            "title-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline-md": ["22px", { "lineHeight": "26px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md-medium": ["15px", { "lineHeight": "22.5px", "fontWeight": "500" }],
+            "display-lg": ["30px", { "lineHeight": "33px", "letterSpacing": "-0.02em", "fontWeight": "800" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .ambient-card {
+      box-shadow: 0 1px 2px rgba(26, 29, 27, 0.04), 0 2px 8px rgba(26, 29, 27, 0.04);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased min-h-screen pb-24">
+<!-- TopAppBar -->
+<header class="bg-surface shadow-sm sticky top-0 z-40 flex justify-between items-center w-full px-margin md:px-margin-desktop py-3">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-xl bg-primary-container text-on-primary flex items-center justify-center font-title-sm text-title-sm shadow-sm">
+        दु
+      </div>
+<span class="font-title-sm text-title-sm text-ink-900 tracking-tight font-extrabold">DukaanDost</span>
+</div>
+<div class="flex items-center gap-1.5 bg-tea-50 text-primary px-3 py-1.5 rounded-full">
+<span class="material-symbols-outlined text-[16px]" data-icon="storefront">storefront</span>
+<span class="font-label-sm text-label-sm">Meena Kirana Store</span>
+</div>
+</header>
+<!-- Main Content -->
+<main class="max-w-md mx-auto px-margin pt-4 space-y-space-md">
+<!-- 1. Shop Camera Card -->
+<section class="space-y-2">
+<div class="flex items-center justify-between">
+<div class="inline-flex items-center gap-2 bg-success-bg text-success px-3 py-1 rounded-full">
+<span class="relative flex h-2.5 w-2.5">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-success"></span>
+</span>
+<span class="font-label-sm text-label-sm">Listening…</span>
+</div>
+<span class="font-label-sm text-label-sm text-ink-600">Shop camera</span>
+</div>
+<div class="bg-surface rounded-xl border border-hairline ambient-card p-3.5 space-y-3.5">
+<!-- Dark 4:3 Live Camera View -->
+<div class="relative aspect-[4/3] w-full bg-ink-900 rounded-xl overflow-hidden">
+<img class="w-full h-full object-cover opacity-85" data-alt="Warm, candid photograph from a slightly elevated shop counter camera angle looking at a friendly neighbourhood Indian kirana store counter. Neat shelves stocked with colourful tea packets, lentil jars, and biscuit tins sit in the soft-focus background under warm afternoon lighting. A customer stands comfortably at the wooden counter. The colour palette features warm paper creams, deep tea greens, and marigold accents, creating a calm, trustworthy, and approachable atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCzPu4qC5vncIZnE1b_tR1TwIbbCYi-vUjseb6wd0rjxouxgcNObM51Lus0lzMxQxWGpl5MYLzPUprRkNzaQy7XXPzRxpyF2_5UrliICwFHq7bp-HSYhk7dvC7NdxsUjOdsfJiHg-EPDKKVhA0s5TvdZRrUsZVn0DqONoiLY0J0L2cY8qkOZC15I5MsYVE1ThvKMKloTofF07rofmSzbRbZeI73p4oqDHkqz7DcFOld"/>
+<!-- Corner Scan Guides -->
+<div class="pointer-events-none absolute inset-4">
+<div class="absolute top-0 left-0 w-5 h-5 border-t-2 border-l-2 border-secondary-container rounded-tl-sm"></div>
+<div class="absolute top-0 right-0 w-5 h-5 border-t-2 border-r-2 border-secondary-container rounded-tr-sm"></div>
+<div class="absolute bottom-0 left-0 w-5 h-5 border-b-2 border-l-2 border-secondary-container rounded-bl-sm"></div>
+<div class="absolute bottom-0 right-0 w-5 h-5 border-b-2 border-r-2 border-secondary-container rounded-br-sm"></div>
+</div>
+<!-- Live Tag -->
+<div class="absolute top-3 left-3 inline-flex items-center gap-1.5 bg-ink-900/80 backdrop-blur-sm text-on-primary px-2.5 py-1 rounded-full">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+<span class="font-label-sm text-label-sm">Counter camera · Live</span>
+</div>
+</div>
+<!-- Primary & Secondary Controls -->
+<div class="space-y-2.5">
+<button class="w-full h-12 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 active:scale-95 transition-all duration-150" id="startCounterBtn" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="mic">mic</span>
+<span>Start counter</span>
+</button>
+<div class="grid grid-cols-2 gap-2.5">
+<button class="h-12 rounded-xl bg-tea-100 text-primary font-label-lg text-label-lg flex items-center justify-center gap-1.5 hover:bg-tea-50 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="record_voice_over">record_voice_over</span>
+<span>Wake now</span>
+</button>
+<button class="h-12 rounded-xl border border-strong-border bg-surface text-ink-900 font-label-lg text-label-lg flex items-center justify-center gap-1.5 hover:bg-tea-50 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="face">face</span>
+<span>Who is this?</span>
+</button>
+</div>
+</div>
+<!-- Segmented Control: Premium / Economy -->
+<div aria-label="Counter mode" class="bg-sunken p-1 rounded-full grid grid-cols-2 gap-1" role="radiogroup">
+<button class="mode-pill bg-surface text-ink-900 rounded-full py-1.5 px-3 shadow-sm flex flex-col items-center justify-center transition-all duration-150" data-mode="premium" type="button">
+<span class="font-label-md text-label-md">Premium</span>
+<span class="font-label-sm text-label-sm text-ink-600">Faster &amp; smarter</span>
+</button>
+<button class="mode-pill text-ink-600 rounded-full py-1.5 px-3 flex flex-col items-center justify-center transition-all duration-150" data-mode="economy" type="button">
+<span class="font-label-md text-label-md">Economy</span>
+<span class="font-label-sm text-label-sm text-ink-400">Saves data</span>
+</button>
+</div>
+<!-- One-line Hint -->
+<p class="font-label-sm text-label-sm text-ink-600 text-center px-1">
+          Say <span class="text-ink-900 font-label-md">"Hey Pant"</span>, then <span class="text-primary font-label-md">"ye dekho, isper kitna udhaar hai"</span>.
+        </p>
+</div>
+</section>
+<!-- 2. Summary Row of Three Numbers Linking to Dues -->
+<section aria-label="Dues summary" class="grid grid-cols-3 gap-2.5">
+<a class="bg-surface rounded-xl border border-hairline ambient-card p-3 flex flex-col justify-between hover:bg-tea-50 active:scale-95 transition-all duration-150" href="#dues">
+<span class="font-label-sm text-label-sm text-ink-600">Total owed</span>
+<span class="font-title-sm text-title-sm text-ink-900 mt-1">₹5,770</span>
+</a>
+<a class="bg-surface rounded-xl border border-hairline ambient-card p-3 flex flex-col justify-between hover:bg-tea-50 active:scale-95 transition-all duration-150" href="#dues">
+<span class="font-label-sm text-label-sm text-warning">Overdue</span>
+<span class="font-title-sm text-title-sm text-warning mt-1">₹5,470</span>
+</a>
+<a class="bg-surface rounded-xl border border-hairline ambient-card p-3 flex flex-col justify-between hover:bg-tea-50 active:scale-95 transition-all duration-150" href="#dues">
+<span class="font-label-sm text-label-sm text-ink-600">Waiting for approval</span>
+<span class="font-title-sm text-title-sm text-primary mt-1">2</span>
+</a>
+</section>
+<!-- 3. Customer Card (Known customer state) -->
+<section class="bg-surface rounded-xl border border-hairline ambient-card p-4 space-y-3.5">
+<div class="flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<img class="w-12 h-12 rounded-full object-cover border border-hairline" data-alt="Warm, natural portrait of a friendly middle-aged Indian man named Ramesh smiling gently at a neighbourhood kirana shop counter. Soft daylight illuminates his face, with warm cream and subtle tea-green tones in the softly blurred background. The style is authentic, approachable, and calm, matching a warm paper and deep tea green UI aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBIINdqZC_9zCHZ06XlmaacAkUzXP4oAk2Cu2p0yE7KKb2z-FsDVvdJY_I6IvZcPoUbVNCEoQxbI3s4nnJOQAkzcdMrT74yCY3FjQR5ccrW4fycgFpEnpfmtu1BuTjkO-WzMGqy1FmF7BtneP-uYcwpTl5HeuP9ebVEWkJ7lGOx_1aoWFpQb0_ljteB_Dt5mXlrxhLzWA4i4SB4X-_fh6LgeKaqCXQ1kOYUZLV5Dcz2"/>
+<div>
+<h2 class="font-title-sm text-title-sm text-ink-900">Ramesh</h2>
+<p class="font-label-sm text-label-sm text-ink-600">+91 98765 43210</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 bg-warning-bg text-warning px-2.5 py-1 rounded-full font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]" data-icon="schedule">schedule</span>
+<span>Overdue · 9 days</span>
+</span>
+</div>
+<!-- Huge Balance & Credit Limit Progress -->
+<div class="bg-sunken rounded-xl p-3.5 space-y-2.5">
+<div class="flex items-baseline justify-between">
+<span class="font-label-md text-label-md text-ink-600">Udhaar balance</span>
+<span class="font-display-lg text-display-lg text-ink-900">₹1,250</span>
+</div>
+<div class="space-y-1">
+<div class="w-full h-2 bg-surface rounded-full overflow-hidden border border-hairline">
+<div class="h-full bg-secondary-container rounded-full" style="width: 62.5%;"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-ink-600">
+<span>Credit limit used</span>
+<span>₹1,250 / ₹2,000</span>
+</div>
+</div>
+</div>
+<!-- Last 3 Ledger Entries -->
+<div class="space-y-2">
+<h3 class="font-label-sm text-label-sm text-ink-600">Last 3 ledger entries</h3>
+<div class="divide-y divide-hairline">
+<div class="py-2 flex items-center justify-between">
+<div>
+<p class="font-body-md-medium text-body-md-medium text-ink-900">2 kg Atta, 1L Mustard Oil</p>
+<p class="font-label-sm text-label-sm text-ink-400">Today · 10:14 AM</p>
+</div>
+<span class="font-label-lg text-label-lg text-ink-900">+₹320</span>
+</div>
+<div class="py-2 flex items-center justify-between">
+<div>
+<p class="font-body-md-medium text-body-md-medium text-ink-900">Milk &amp; Bread</p>
+<p class="font-label-sm text-label-sm text-ink-400">3 days ago</p>
+</div>
+<span class="font-label-lg text-label-lg text-ink-900">+₹95</span>
+</div>
+<div class="py-2 flex items-center justify-between">
+<div>
+<p class="font-body-md-medium text-body-md-medium text-ink-900">Paid via UPI</p>
+<p class="font-label-sm text-label-sm text-ink-400">12 days ago</p>
+</div>
+<span class="font-label-lg text-label-lg text-success">-₹500</span>
+</div>
+</div>
+</div>
+<!-- Quiet Text Button -->
+<div class="pt-1 flex justify-center">
+<button class="font-label-md text-label-md text-ink-600 hover:text-error px-3 py-2 rounded-lg active:scale-95 transition-all duration-150" type="button">
+          Forget this face
+        </button>
+</div>
+</section>
+<!-- 4. Conversation Card -->
+<section class="bg-surface rounded-xl border border-hairline ambient-card p-4 space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-title-sm text-title-sm text-ink-900">Conversation</h2>
+<span class="inline-flex items-center gap-1 bg-tea-50 text-primary px-2.5 py-1 rounded-full font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]" data-icon="translate">translate</span>
+<span>Replying in हिन्दी</span>
+</span>
+</div>
+<div class="space-y-2.5">
+<!-- You Bubble -->
+<div class="flex justify-end">
+<div class="max-w-[82%] bg-tea-100 text-ink-900 rounded-xl rounded-tr-sm px-3.5 py-2.5">
+<p class="font-label-sm text-label-sm text-primary mb-0.5">You</p>
+<p class="font-body-md text-body-md">"Ramesh ke khate mein 320 rupaye likh do, atta aur tel."</p>
+</div>
+</div>
+<!-- DukaanDost Bubble -->
+<div class="flex justify-start">
+<div class="max-w-[85%] bg-sunken text-ink-900 rounded-xl rounded-tl-sm px-3.5 py-2.5 space-y-2">
+<p class="font-label-sm text-label-sm text-ink-600">DukaanDost</p>
+<p class="font-body-md text-body-md">रमेश जी के खाते में ₹320 (आटा और तेल) जोड़ दिए हैं। अब कुल उधार ₹1,250 है।</p>
+<div class="inline-flex items-center gap-1 bg-success-bg text-success px-2.5 py-0.5 rounded-full font-label-sm text-label-sm">
+<span>✓ recorded udhaar</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (3 tabs: Counter active, Dues, Settings) -->
+<nav class="bg-surface shadow-sm fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-space-sm py-space-xs">
+<a class="flex flex-col items-center justify-center bg-tea-100 text-primary rounded-xl px-3 py-1.5 active:scale-95 transition-all duration-150" href="#counter">
+<span class="material-symbols-outlined text-[22px]" data-icon="storefront" data-weight="fill" style="font-variation-settings: 'FILL' 1;">storefront</span>
+<span class="font-label-sm text-label-sm mt-0.5">Counter</span>
+</a>
+<a class="flex flex-col items-center justify-center text-ink-600 px-3 py-1.5 hover:bg-tea-50 hover:text-primary rounded-xl active:scale-95 transition-all duration-150" href="#dues">
+<span class="material-symbols-outlined text-[22px]" data-icon="receipt_long">receipt_long</span>
+<span class="font-label-sm text-label-sm mt-0.5">Dues</span>
+</a>
+<a class="flex flex-col items-center justify-center text-ink-600 px-3 py-1.5 hover:bg-tea-50 hover:text-primary rounded-xl active:scale-95 transition-all duration-150" href="#settings">
+<span class="material-symbols-outlined text-[22px]" data-icon="settings">settings</span>
+<span class="font-label-sm text-label-sm mt-0.5">Settings</span>
+</a>
+</nav>
+<script>
+    const modePills = document.querySelectorAll('.mode-pill');
+    modePills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        modePills.forEach((p) => {
+          p.classList.remove('bg-surface', 'text-ink-900', 'shadow-sm');
+          p.classList.add('text-ink-600');
+        });
+        pill.classList.add('bg-surface', 'text-ink-900', 'shadow-sm');
+        pill.classList.remove('text-ink-600');
+      });
+    });
+
+    const startBtn = document.getElementById('startCounterBtn');
+    let counterActive = false;
+    startBtn.addEventListener('click', () => {
+      counterActive = !counterActive;
+      const label = startBtn.querySelector('span:last-child');
+      if (counterActive) {
+        label.textContent = 'Counter active';
+        startBtn.classList.remove('bg-primary-container');
+        startBtn.classList.add('bg-primary');
+      } else {
+        label.textContent = 'Start counter';
+        startBtn.classList.remove('bg-primary');
+        startBtn.classList.add('bg-primary-container');
+      }
+    });
+  </script>
+</body></html>

@@ -1,0 +1,20 @@
+/* Shared styles for the Warm Kirana UI. Tailwind (CDN) does the rest. */
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+.material-symbols-outlined.fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.ambient-card { box-shadow: 0 1px 2px rgba(26,29,27,.04), 0 2px 8px rgba(26,29,27,.04); }
+.float-shadow { box-shadow: 0 2px 4px rgba(26,29,27,.06), 0 12px 32px rgba(26,29,27,.14); }
+:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(15,116,97,.16); }
+input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 4px rgba(15,116,97,.16); border-color: #0F7461; }
+button { cursor: pointer; } button:disabled { cursor: not-allowed; opacity: .55; }
+.dd-toast { position: fixed; left: 50%; bottom: 96px; transform: translate(-50%, 24px); opacity: 0; pointer-events: none; z-index: 90;
+  transition: opacity .2s, transform .2s; background: #1A1D1B; color: #fff; padding: 11px 18px; border-radius: 9999px;
+  font: 500 14px/1.3 Inter, system-ui, sans-serif; max-width: 92vw; box-shadow: 0 2px 4px rgba(26,29,27,.06), 0 12px 32px rgba(26,29,27,.14); }
+.dd-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.dd-toast.err { background: #C0392B; }
+.dd-offline { position: sticky; top: 0; z-index: 60; background: #FCF1DC; color: #A56608; font: 600 13.5px/1.3 Inter, sans-serif; padding: 9px 16px; text-align: center; display: none; }
+.dd-offline.show { display: block; }
+.skeleton { background: linear-gradient(90deg, #F4F2EC, #fff, #F4F2EC); background-size: 200% 100%; animation: ddsh 1.4s infinite; border-radius: 10px; }
+@keyframes ddsh { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton, .animate-ping, .animate-pulse { animation: none !important; } }
+/* Tailwind display utilities (flex, grid) would otherwise override the hidden attribute */
+[hidden] { display: none !important; }

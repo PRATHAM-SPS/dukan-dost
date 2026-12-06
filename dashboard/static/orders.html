@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DukaanDost · Orders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&family=Hind:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="/assets/tw.js"></script>
+<link rel="stylesheet" href="/assets/app.css">
+<script src="/assets/app.js"></script>
+<style>
+  body, button, input { font-family: Inter, Hind, system-ui, sans-serif; }
+  .pulse { animation: ddpulse 1.4s ease-in-out infinite; }
+  @keyframes ddpulse { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+</style>
+</head>
+<body class="bg-background text-ink-900 font-body-md text-body-md pb-24 md:pb-8 min-h-screen">
+<header id="appbar"></header>
+<nav id="tabbar"></nav>
+
+<main class="max-w-3xl mx-auto px-margin md:px-margin-desktop pt-5 space-y-5">
+  <div>
+    <h1 class="font-headline-md text-headline-md text-ink-900">Orders</h1>
+    <p class="font-label-md text-label-md text-ink-600">Stock your assistant ordered from dealers by phone, and what each dealer said.</p>
+  </div>
+
+  <div id="notReady" hidden class="rounded-xl bg-warning-bg text-warning p-3.5 font-label-md text-label-md"></div>
+
+  <!-- live call -->
+  <section id="live" hidden aria-live="polite" class="bg-surface border border-primary-container rounded-xl ambient-card p-4 space-y-3">
+    <div class="flex items-center gap-3">
+      <span class="w-11 h-11 rounded-xl bg-tea-100 text-primary flex items-center justify-center shrink-0"><span id="liveIcon" class="material-symbols-outlined pulse">call</span></span>
+      <div class="min-w-0 flex-1">
+        <div id="liveTitle" class="font-title-sm text-title-sm truncate"></div>
+        <div id="liveSub" class="font-label-md text-label-md text-ink-600"></div>
+      </div>
+    </div>
+    <div id="liveItems" class="font-label-md text-label-md text-ink-900"></div>
+    <div id="liveTalk" class="bg-sunken rounded-xl p-3 space-y-1.5 max-h-48 overflow-auto font-label-md text-label-md" hidden></div>
+  </section>
+
+  <section aria-labelledby="histHead">
+    <h2 id="histHead" class="font-title-sm text-title-sm mb-3">History</h2>
+    <div id="list" class="space-y-3" aria-live="polite"><div class="skeleton h-24"></div></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const { $, el, toast, getJSON } = DD;
+DD.mountChrome("orders");
+
+const chip = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm whitespace-nowrap";
+const STATUS = {
+  awaiting_otp: ["Waiting for your OTP", "bg-warning-bg text-warning", "key"],
+  calling: ["Calling dealer", "bg-tea-100 text-primary", "call"],
+  ordered: ["Ordered", "bg-success-bg text-success", "check_circle"],
+  not_ordered: ["Not ordered", "bg-error-bg text-error", "cancel"],
+  no_answer: ["No answer", "bg-warning-bg text-warning", "phone_missed"],
+  failed: ["Failed", "bg-error-bg text-error", "error"],
+  cancelled: ["Cancelled", "bg-sunken text-ink-600", "block"],
+};
+const itemText = (i) => [i.quantity, i.unit, i.item].filter((x) => x !== "" && x != null).join(" ");
+const when = (iso) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const icon = (n) => el("span", { class: "material-symbols-outlined text-[16px]", "aria-hidden": "true", text: n });
+
+let orders = [], talk = [], liveId = null;
+
+function card(o) {
+  const [label, cls, ic] = STATUS[o.status] || STATUS.failed;
+  return el("article", { class: "bg-surface border border-hairline rounded-xl ambient-card p-4 space-y-3" },
+    el("div", { class: "flex items-start justify-between gap-3" },
+      el("div", { class: "min-w-0" },
+        el("div", { class: "font-label-lg text-label-lg truncate", text: o.company ? `${o.dealer} · ${o.company}` : o.dealer }),
+        el("div", { class: "font-label-sm text-label-sm text-ink-600", text: when(o.created_at) })),
+      el("span", { class: chip + " " + cls }, icon(ic), label)),
+    el("ul", { class: "flex flex-wrap gap-1.5" }, o.items.map((i) => el("li", { class: chip + " bg-sunken text-ink-900", text: itemText(i) }))),
+    o.summary ? el("p", { class: "bg-tea-50 rounded-xl p-3 font-body-md text-body-md whitespace-pre-wrap break-words", text: o.summary }) : null,
+    o.result && o.result.total_price ? el("p", { class: "font-label-md text-label-md text-ink-600", text: `Quoted ₹${Number(o.result.total_price).toLocaleString("en-IN")}${o.result.delivery ? " · Delivery: " + o.result.delivery : ""}` }) : null);
+}
+
+function renderLive() {
+  const o = orders.find((x) => x.status === "calling" || x.status === "awaiting_otp");
+  $("live").hidden = !o;
+  if (!o) { liveId = null; return; }
+  if (liveId !== o.id) { liveId = o.id; talk = []; }
+  const calling = o.status === "calling";
+  $("liveTitle").textContent = calling ? `Calling ${o.dealer}…` : `Order for ${o.dealer} is waiting`;
+  $("liveSub").textContent = calling ? "Call in progress. The assistant will tell you what they say." : "Say the OTP to your assistant to place the call.";
+  $("liveItems").textContent = o.items.map(itemText).join(", ");
+  $("liveIcon").textContent = calling ? "call" : "key";
+  $("liveTalk").hidden = !talk.length;
+  $("liveTalk").replaceChildren(...talk.map((t) => el("p", {}, el("b", { text: t.role === "dealer" ? "Dealer: " : "Assistant: " }), t.text)));
+}
+
+function render(data) {
+  orders = data.orders;
+  const c = data.calling;
+  $("notReady").hidden = !c || c.ready;
+  if (c && !c.ready) $("notReady").textContent = `Calling is not set up yet, so orders cannot be placed. Add ${c.missing.join(", ")} to the server's .env file.`;
+  renderLive();
+  const done = orders.filter((o) => o.status !== "awaiting_otp" && o.status !== "calling");
+  $("list").replaceChildren(...(done.length ? done.map(card)
+    : [el("p", { class: "bg-surface border border-hairline rounded-xl p-5 text-center text-ink-600", text: "No orders yet. Say “atta khatam ho gaya” at the counter and your assistant will offer to order it from your dealer." })]));
+}
+
+async function load() {
+  try { render(await getJSON("/api/orders")); } catch (e) { toast(e.message, true); }
+}
+
+function events() {
+  const es = new EventSource("/api/events");
+  es.onmessage = (m) => {
+    let ev; try { ev = JSON.parse(m.data); } catch (e) { return; }
+    if (ev.type !== "dealer_call") return;
+    if (ev.state === "transcript") { talk.push({ role: ev.role, text: ev.text }); renderLive(); return; }
+    if (ev.state === "ended") toast(ev.order.status === "ordered" ? `Ordered from ${ev.order.dealer}.` : `${ev.order.dealer}: ${(STATUS[ev.order.status] || [""])[0]}.`);
+    load();
+  };
+}
+
+load(); events();
+setInterval(() => { if (!document.hidden) load(); }, 8000);
+</script>
+</body>
+</html>

@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DukaanDost · Counter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="/assets/tw.js"></script>
+<link rel="stylesheet" href="/assets/app.css">
+<script src="/assets/app.js"></script>
+<style>
+  body, button, input { font-family: Inter, Hind, system-ui, sans-serif; }
+  .font-title-sm, .font-display-lg, .font-headline-md { font-family: "Plus Jakarta Sans", Hind, system-ui, sans-serif; }
+  :focus-visible { outline: 3px solid #0b5d4f; outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  button:disabled { cursor: not-allowed; }
+  #video { transform: scaleX(-1); }
+  .guide b { border-color: #ffb54d; transition: border-color .2s; }
+  .scanning .guide b { border-color: #7ee2a0; }
+  .scanline { display: none; background: #7ee2a0; box-shadow: 0 0 14px #7ee2a0; }
+  .scanning .scanline { display: block; animation: sweep 1.2s ease-in-out infinite alternate; }
+  @keyframes sweep { from { top: 0; } to { top: calc(100% - 3px); } }
+  .flash { opacity: 0; }
+  .flash.go { animation: flash .35s ease-out; }
+  @keyframes flash { from { opacity: .8; } to { opacity: 0; } }
+  .meter i { display: block; width: 4px; height: 20%; border-radius: 2px; background: rgba(255,255,255,.35); transition: height .08s; }
+  .meter.on i { background: #fff; }
+  .seg button[aria-pressed="true"] { background: #fff; color: #1A1D1B; box-shadow: 0 1px 2px rgba(26,29,27,.12); }
+  .seg button[aria-pressed="true"] .sub { color: #5B615D; }
+  .seg button:disabled { opacity: .6; }
+  .chat-bubble { white-space: pre-wrap; overflow-wrap: anywhere; }
+  dialog::backdrop { background: rgba(26,29,27,.45); }
+  @media (prefers-reduced-motion: reduce) {
+    .scanning .scanline { animation: none; top: 50%; }
+    .flash.go { animation: none; }
+    .animate-ping, .animate-pulse { animation: none !important; }
+    * { transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body class="bg-background text-ink-900 font-body-md text-body-md antialiased min-h-screen pb-24 md:pb-8">
+<header id="appbar"></header>
+
+<main class="max-w-6xl mx-auto px-margin md:px-margin-desktop pt-4 md:pt-6 grid gap-space-md md:grid-cols-2 md:gap-6 md:items-start">
+
+  <!-- LEFT: camera, controls, summary -->
+  <div class="space-y-space-md min-w-0">
+    <section class="space-y-2" aria-label="Shop camera and counter controls">
+      <div class="flex items-center justify-between">
+        <span id="status" role="status" aria-live="polite" class="inline-flex items-center gap-2 px-3 py-1 rounded-full font-label-sm text-label-sm bg-sunken text-ink-600"></span>
+        <span id="camLabel" class="font-label-sm text-label-sm text-ink-600">Shop camera</span>
+      </div>
+
+      <div id="banner" role="status" aria-live="polite" class="hidden"></div>
+
+      <div class="bg-surface rounded-xl border border-hairline ambient-card p-3.5 space-y-3.5">
+        <div id="cam" class="relative aspect-[4/3] w-full bg-ink-900 rounded-xl overflow-hidden">
+          <video id="video" class="w-full h-full object-cover" autoplay playsinline muted></video>
+          <div id="camOff" class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center px-6 text-white/80">
+            <span class="material-symbols-outlined text-[32px]" aria-hidden="true">videocam</span>
+            <span id="camOffText" class="font-label-md text-label-md">Starting the camera…</span>
+          </div>
+          <div class="guide pointer-events-none absolute inset-4" aria-hidden="true">
+            <b class="absolute top-0 left-0 w-5 h-5 border-t-2 border-l-2 rounded-tl-sm"></b>
+            <b class="absolute top-0 right-0 w-5 h-5 border-t-2 border-r-2 rounded-tr-sm"></b>
+            <b class="absolute bottom-0 left-0 w-5 h-5 border-b-2 border-l-2 rounded-bl-sm"></b>
+            <b class="absolute bottom-0 right-0 w-5 h-5 border-b-2 border-r-2 rounded-br-sm"></b>
+            <div class="scanline absolute left-0 right-0 top-0 h-[3px] rounded"></div>
+          </div>
+          <div class="absolute top-3 left-3 inline-flex items-center gap-1.5 bg-ink-900/80 backdrop-blur-sm text-white px-2.5 py-1 rounded-full">
+            <span id="recDot" class="w-2 h-2 rounded-full bg-ink-400"></span>
+            <span id="camTag" class="font-label-sm text-label-sm">Camera off</span>
+          </div>
+          <div id="meter" class="meter absolute bottom-3 right-3 flex items-end gap-[3px] h-5" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div id="flash" class="flash absolute inset-0 bg-white pointer-events-none"></div>
+        </div>
+
+        <!-- Camera blocked / missing card -->
+        <div id="camBlocked" class="hidden bg-error-bg/50 border border-hairline rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-error-bg text-error flex items-center justify-center shrink-0"><span class="material-symbols-outlined" aria-hidden="true">no_photography</span></div>
+            <div>
+              <h2 id="camBlockedTitle" class="font-title-sm text-title-sm text-ink-900">Camera is blocked</h2>
+              <p id="camBlockedMsg" class="font-label-md text-label-md text-ink-600">Allow camera access to scan customers.</p>
+            </div>
+          </div>
+          <ol class="bg-sunken rounded-xl p-3.5 space-y-2.5 font-label-md text-label-md text-ink-900">
+            <li class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-surface border border-hairline flex items-center justify-center shrink-0 font-label-sm text-label-sm">1</span><span>Tap the lock icon in your browser bar</span></li>
+            <li class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-surface border border-hairline flex items-center justify-center shrink-0 font-label-sm text-label-sm">2</span><span>Set Camera permission to Allow</span></li>
+            <li class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-surface border border-hairline flex items-center justify-center shrink-0 font-label-sm text-label-sm">3</span><span>Reload this page</span></li>
+          </ol>
+          <div class="flex gap-2.5">
+            <button id="reloadBtn" type="button" class="flex-1 h-11 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg active:scale-95 transition-all duration-150">Reload</button>
+            <button id="hideBlockedBtn" type="button" class="flex-1 h-11 rounded-xl border border-strong-border bg-surface text-ink-900 font-label-lg text-label-lg hover:bg-sunken active:scale-95 transition-all duration-150">Use without camera</button>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <button id="callBtn" type="button" class="w-full h-12 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 active:scale-95 transition-all duration-150 disabled:opacity-60"></button>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="wakeBtn" type="button" disabled class="h-12 rounded-xl bg-tea-100 text-primary font-label-lg text-label-lg flex items-center justify-center gap-1.5 hover:bg-tea-50 active:scale-95 transition-all duration-150 disabled:opacity-50 disabled:active:scale-100">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">record_voice_over</span><span>Wake now</span></button>
+            <button id="scanBtn" type="button" class="h-12 rounded-xl border border-strong-border bg-surface text-ink-900 font-label-lg text-label-lg flex items-center justify-center gap-1.5 hover:bg-tea-50 active:scale-95 transition-all duration-150 disabled:opacity-50">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">face</span><span>Who is this?</span></button>
+          </div>
+        </div>
+
+        <div class="seg bg-sunken p-1 rounded-full grid grid-cols-2 gap-1" role="group" aria-label="Voice mode">
+          <button type="button" data-mode="live" aria-pressed="true" class="rounded-full py-1.5 px-3 flex flex-col items-center justify-center text-ink-600 transition-all duration-150">
+            <span class="font-label-md text-label-md">Premium</span><span class="sub font-label-sm text-label-sm text-ink-400">Faster &amp; smarter</span></button>
+          <button type="button" data-mode="economy" aria-pressed="false" class="rounded-full py-1.5 px-3 flex flex-col items-center justify-center text-ink-600 transition-all duration-150">
+            <span class="font-label-md text-label-md">Economy</span><span class="sub font-label-sm text-label-sm text-ink-400">Saves data</span></button>
+        </div>
+
+        <p class="font-label-sm text-label-sm text-ink-600 text-center px-1">
+          Say <b class="phrase text-ink-900 font-label-md">“Hey Pant”</b>, then <span id="hintDemo" class="text-primary font-label-md">“ye dekho, isper kitna udhaar hai”</span>.
+          <span class="aname">Pant</span> stays asleep until then. Say “bas, dhanyavaad” to finish.
+        </p>
+      </div>
+    </section>
+
+    <section id="mini" aria-label="Dues summary" class="grid grid-cols-3 gap-2.5"></section>
+
+  </div>
+
+  <!-- RIGHT: customer + conversation -->
+  <div class="space-y-space-md min-w-0">
+    <section aria-label="Customer" class="bg-surface rounded-xl border border-hairline ambient-card p-4 space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-title-sm text-title-sm text-ink-900">Customer</h2>
+        <span id="whoHint" class="font-label-sm text-label-sm text-ink-600"></span>
+      </div>
+      <div id="customer" aria-live="polite"></div>
+    </section>
+
+    <section id="dealerBox" hidden aria-label="Dealer order" aria-live="polite" class="bg-surface rounded-xl border border-primary-container ambient-card p-4 space-y-3">
+      <div class="flex items-center gap-3">
+        <span class="w-10 h-10 rounded-xl bg-tea-100 text-primary flex items-center justify-center shrink-0"><span id="dealerIcon" class="material-symbols-outlined">call</span></span>
+        <div class="min-w-0 flex-1">
+          <div id="dealerTitle" class="font-title-sm text-title-sm truncate"></div>
+          <div id="dealerSub" class="font-label-md text-label-md text-ink-600"></div>
+        </div>
+        <button id="dealerClose" type="button" hidden aria-label="Dismiss" class="w-10 h-10 rounded-xl bg-sunken text-ink-600 flex items-center justify-center"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div id="dealerItems" class="flex flex-wrap gap-1.5"></div>
+      <div id="dealerTalk" hidden class="bg-sunken rounded-xl p-3 space-y-1.5 max-h-40 overflow-auto font-label-md text-label-md"></div>
+      <p id="dealerSummary" hidden class="bg-tea-50 rounded-xl p-3 font-body-md text-body-md whitespace-pre-wrap break-words"></p>
+      <a href="/orders" class="inline-block font-label-md text-label-md text-primary underline">See all orders</a>
+    </section>
+
+    <section aria-label="Conversation" class="bg-surface rounded-xl border border-hairline ambient-card p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-title-sm text-title-sm text-ink-900">Conversation</h2>
+        <span id="replyLang" hidden class="inline-flex items-center gap-1 bg-tea-50 text-primary px-2.5 py-1 rounded-full font-label-sm text-label-sm" title="Language of the latest reply">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">translate</span><span id="replyLangText"></span></span>
+      </div>
+      <div id="chat" aria-live="polite" class="space-y-2.5 h-[380px] overflow-y-auto flex flex-col [&>*]:shrink-0">
+        <p id="chatEmpty" class="text-ink-600 text-center m-auto font-label-md text-label-md">Start talking, and the conversation shows up here.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<dialog id="forgetDlg" class="rounded-xl border border-hairline p-0 w-[min(92vw,420px)] bg-surface text-ink-900">
+  <div class="p-space-lg space-y-4">
+    <div class="space-y-1.5">
+      <h2 class="font-title-sm text-title-sm text-ink-900">Forget this face?</h2>
+      <p id="forgetMsg" class="font-body-md text-body-md text-ink-600">DukaanDost will remove this customer's saved photo. Their ledger and past bills will stay safe.</p>
+    </div>
+    <div class="flex gap-2.5">
+      <button id="forgetYes" type="button" class="flex-1 h-12 rounded-xl border border-error bg-surface text-error font-label-lg text-label-lg hover:bg-error-bg active:scale-95 transition-all duration-150 disabled:opacity-50">Forget face</button>
+      <button id="forgetNo" type="button" class="flex-1 h-12 rounded-xl border border-strong-border bg-surface text-ink-900 font-label-lg text-label-lg hover:bg-sunken active:scale-95 transition-all duration-150">Cancel</button>
+    </div>
+  </div>
+</dialog>
+
+<nav id="tabbar"></nav>
+<audio id="botAudio" autoplay></audio>
+
+<script>
+"use strict";
+const { $, el, toast, getJSON, HDR, rupees } = window.DD;
+const S = { phrase: "Hey Pant", assistant: "Pant", iceServers: [], mode: "live", pc: null, pcId: null, mic: null, camOn: false, inCall: false,
+  audioCtx: null, awake: false, want: false, retries: 0, languages: [], reconnecting: false, forgetCard: null, idle: true };
+const ic = (name, cls) => el("span", { class: "material-symbols-outlined " + (cls || ""), "aria-hidden": "true", text: name });
+const modeBtns = () => document.querySelectorAll(".seg button");
+
+/* ---------- status pill ---------- */
+const PILL = {
+  "": ["bg-sunken text-ink-600", "dot", "bg-ink-400"],
+  standby: ["bg-gold-100 text-warning", "icon", "dark_mode"],
+  live: ["bg-success-bg text-success", "ping", "bg-success"],
+  busy: ["bg-gold-100 text-warning", "dot", "bg-warning animate-pulse"],
+  bad: ["bg-error-bg text-error", "dot", "bg-error"]
+};
+function setStatus(text, cls) {
+  const [colors, kind, extra] = PILL[cls || ""] || PILL[""];
+  const s = $("status");
+  s.className = "inline-flex items-center gap-2 px-3 py-1 rounded-full font-label-sm text-label-sm " + colors;
+  let lead;
+  if (kind === "icon") lead = ic(extra, "text-[16px]");
+  else if (kind === "ping") lead = el("span", { class: "relative flex h-2.5 w-2.5", "aria-hidden": "true" },
+    el("span", { class: "animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 " + extra }),
+    el("span", { class: "relative inline-flex rounded-full h-2.5 w-2.5 " + extra }));
+  else lead = el("span", { class: "w-2 h-2 rounded-full " + extra, "aria-hidden": "true" });
+  s.replaceChildren(lead, el("span", { text: text }));
+}
+
+/* ---------- banner (reconnecting / stopped) ---------- */
+function hideBanner() { const b = $("banner"); b.className = "hidden"; b.replaceChildren(); }
+function showReconnecting(n) {
+  const b = $("banner");
+  b.className = "bg-warning-bg border border-secondary-container/40 rounded-xl p-3.5 flex items-center gap-3";
+  b.replaceChildren(
+    el("span", { class: "relative flex h-3 w-3 shrink-0", "aria-hidden": "true" },
+      el("span", { class: "animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-container opacity-75" }),
+      el("span", { class: "relative inline-flex rounded-full h-3 w-3 bg-warning" })),
+    el("p", { class: "font-body-md-medium text-body-md-medium text-on-secondary-fixed", text: `Connection lost. Reconnecting… attempt ${n} of 5` }));
+}
+function showStopped() {
+  const b = $("banner");
+  b.className = "bg-surface border border-hairline rounded-xl p-3.5 ambient-card space-y-3";
+  const again = el("button", { type: "button", class: "w-full h-11 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 active:scale-95 transition-all duration-150" },
+    ic("mic", "text-[20px]"), el("span", { text: "Start again" }));
+  again.addEventListener("click", () => { S.want = true; S.retries = 0; hideBanner(); startCall(); });
+  b.replaceChildren(
+    el("div", { class: "flex items-center gap-3" },
+      el("div", { class: "w-10 h-10 rounded-full bg-sunken text-ink-600 flex items-center justify-center shrink-0" }, ic("wifi_off")),
+      el("div", {}, el("h2", { class: "font-title-sm text-title-sm text-ink-900", text: "Counter stopped" }),
+        el("p", { class: "font-label-md text-label-md text-ink-600", text: "The connection could not be restored." }))),
+    again);
+}
+
+/* ---------- call button ---------- */
+function setCallBtn(kind) {
+  const b = $("callBtn"); const base = "w-full h-12 rounded-xl font-label-lg text-label-lg flex items-center justify-center gap-2 active:scale-95 transition-all duration-150 disabled:opacity-60 disabled:active:scale-100 ";
+  if (kind === "stop") { b.className = base + "bg-error text-on-error"; b.replaceChildren(ic("stop_circle", "text-[20px]"), el("span", { text: "Stop counter" })); b.disabled = false; }
+  else if (kind === "busy") { b.className = base + "bg-primary-container text-on-primary"; b.replaceChildren(ic("mic", "text-[20px]"), el("span", { text: "Connecting…" })); b.disabled = true; }
+  else { b.className = base + "bg-primary-container text-on-primary"; b.replaceChildren(ic("mic", "text-[20px]"), el("span", { text: "Start counter" })); b.disabled = false; }
+}
+
+/* ---------- camera ---------- */
+function showBlocked(denied) {
+  $("camOffText").textContent = denied ? "Camera is blocked" : "No camera found";
+  $("camBlockedTitle").textContent = denied ? "Camera is blocked" : "No camera found";
+  $("camBlockedMsg").textContent = denied ? "Allow camera access to scan customers." : "Connect a camera, then reload this page to scan customers.";
+  $("camBlocked").classList.remove("hidden");
+}
+async function startCamera() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" }, audio: false });
+    $("video").srcObject = stream; S.camOn = true;
+    $("camOff").hidden = true; $("camTag").textContent = "Counter camera · Live"; $("recDot").className = "w-2 h-2 rounded-full bg-error animate-pulse";
+    $("camBlocked").classList.add("hidden");
+  } catch (e) {
+    S.camOn = false; $("camOff").hidden = false; $("camTag").textContent = "Camera off"; $("recDot").className = "w-2 h-2 rounded-full bg-ink-400";
+    showBlocked(!e || e.name !== "NotFoundError");
+  }
+}
+function grabFrame() {
+  const v = $("video");
+  if (!S.camOn || !v.videoWidth) return null;
+  const scale = Math.min(1, 1280 / v.videoWidth);
+  const c = document.createElement("canvas"); c.width = Math.round(v.videoWidth * scale); c.height = Math.round(v.videoHeight * scale);
+  c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+  return new Promise((res) => c.toBlob(res, "image/jpeg", 0.88));
+}
+function scanEffect(on) { $("cam").classList.toggle("scanning", on); if (!on) { const f = $("flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); } }
+
+async function answerCapture(id) {
+  scanEffect(true);
+  try {
+    const blob = await grabFrame();
+    if (!blob) { await fetch(`/api/snapshot/${id}/fail`, { method: "POST", headers: HDR }); return; }
+    await fetch(`/api/snapshot/${id}`, { method: "POST", headers: { ...HDR, "Content-Type": "image/jpeg" }, body: blob });
+  } finally { setTimeout(() => scanEffect(false), 700); }
+}
+
+async function manualScan() {
+  const btn = $("scanBtn"); btn.disabled = true; scanEffect(true);
+  try {
+    const blob = await grabFrame();
+    if (!blob) throw new Error("The camera is not on.");
+    const d = await getJSON("/api/face/scan", { method: "POST", headers: { ...HDR, "Content-Type": "image/jpeg" }, body: blob });
+    renderFace(d.status === "known" ? { status: "known", card: d.card } : d);
+  } catch (e) { toast(e.message, true); } finally { scanEffect(false); btn.disabled = false; }
+}
+
+/* ---------- customer card ---------- */
+function statusOf(c) {
+  if (c.balance <= 0) return ["clear", "Nothing due", "check_circle"];
+  if (c.over_limit) return ["limit", "Over credit limit", "error"];
+  if (c.days_since_last_payment >= 30) return ["critical", `Overdue · ${c.days_since_last_payment} days`, "error"];
+  if (c.days_since_last_payment >= 7) return ["overdue", `Overdue · ${c.days_since_last_payment} days`, "schedule"];
+  return ["ok", "On time", "check_circle"];
+}
+const CHIP = { clear: "bg-success-bg text-success", ok: "bg-tea-50 text-primary", overdue: "bg-warning-bg text-warning", critical: "bg-error-bg text-error", limit: "bg-error-bg text-error" };
+
+function callout(cls, iconBg, icon, title, body) {
+  return el("div", { class: "rounded-xl p-3.5 flex items-start gap-3 " + cls },
+    el("div", { class: "w-9 h-9 rounded-full flex items-center justify-center shrink-0 " + iconBg }, ic(icon, "text-[20px]")),
+    el("div", { class: "min-w-0 space-y-0.5" },
+      title && el("p", { class: "font-body-md-medium text-body-md-medium", text: title }),
+      body && el("p", { class: "font-label-md text-label-md opacity-90", text: body })));
+}
+function placeholder() {
+  S.idle = true;
+  $("customer").replaceChildren(el("div", { class: "text-center py-6 px-2 space-y-2" },
+    el("div", { class: "w-12 h-12 rounded-full bg-sunken text-ink-600 flex items-center justify-center mx-auto" }, ic(S.hasCamera ? "face" : "record_voice_over")),
+    el("p", { class: "font-label-md text-label-md text-ink-600", text: S.hasCamera
+      ? `Say “${S.phrase}”, then “ye dekho, isper kitna udhaar hai” (or press “Who is this?”).`
+      : `Say “${S.phrase}”, then “Ramesh ko 500 udhaar”. For a new customer ${S.assistant} asks for the name and mobile number.` })));
+  $("whoHint").textContent = "";
+}
+function renderFace(ev) {
+  const box = $("customer"); S.idle = false;
+  if (ev.status === "error") {
+    box.replaceChildren(callout("bg-error-bg text-error", "bg-surface text-error", "no_photography", "Couldn't scan", ev.message));
+    $("whoHint").textContent = ""; return;
+  }
+  if (ev.status === "owner") {
+    box.replaceChildren(callout("bg-tea-50 border border-tea-100 text-primary", "bg-tea-100 text-primary", "verified_user", `That's you, ${ev.owner}.`, "Recognised as the shopkeeper, not a customer. No dues shown."));
+    $("whoHint").textContent = "owner"; return;
+  }
+  if (ev.status === "confirm") {
+    const d = ev.details || {};
+    const cell = (k, v) => el("div", { class: "min-w-0" }, el("p", { class: "font-label-sm text-label-sm text-ink-600", text: k }),
+      el("p", { class: "font-body-md-medium text-body-md-medium text-ink-900 break-words", text: v || "Not given" }));
+    box.replaceChildren(el("div", { class: "border border-hairline rounded-xl p-3.5 space-y-3.5 bg-surface" },
+      el("div", { class: "flex items-start justify-between gap-3" },
+        el("div", { class: "flex items-center gap-2.5" },
+          el("div", { class: "w-10 h-10 rounded-xl bg-tea-100 text-primary flex items-center justify-center shrink-0" }, ic("photo_camera")),
+          el("div", {}, el("h3", { class: "font-title-sm text-title-sm text-ink-900", text: "Confirm before saving" }),
+            el("p", { class: "font-label-sm text-label-sm text-ink-600", text: "New customer face" + (d.amount ? " & udhaar entry" : "") }))),
+        d.amount ? el("span", { class: "px-2.5 py-1 rounded-full bg-tea-50 text-primary font-label-sm text-label-sm", text: rupees(d.amount) }) : null),
+      el("div", { class: "bg-sunken rounded-xl p-3.5 grid grid-cols-2 gap-3" }, cell("Name", d.name), cell("Phone", d.phone)),
+      el("p", { class: "font-body-md-medium text-body-md-medium text-ink-900", text: "Did the customer agree to save their photo?" }),
+      el("div", { class: "bg-warning-bg rounded-xl p-3 flex items-center gap-2.5" },
+        el("span", { class: "relative flex h-3 w-3 shrink-0", "aria-hidden": "true" },
+          el("span", { class: "animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-container opacity-75" }),
+          el("span", { class: "relative inline-flex rounded-full h-3 w-3 bg-warning" })),
+        el("p", { class: "font-label-md text-label-md text-on-secondary-fixed", text: `${S.assistant} is waiting for the owner's yes. Say yes if these details are right and the customer agrees.` }))));
+    $("whoHint").textContent = "waiting for your yes"; return;
+  }
+  if (ev.status === "new") {
+    box.replaceChildren(callout("bg-tea-50 border border-tea-100 text-primary", "bg-tea-100 text-primary", "person_add", "New face",
+      "Not saved yet. Tell DukaanDost the name and mobile number, and confirm the customer is fine with a photo being saved."));
+    $("whoHint").textContent = "not recognised"; return;
+  }
+  const c = ev.card; if (!c) return;
+  const [cls, label, icon] = statusOf(c);
+  const av = el("div", { class: "relative w-12 h-12 rounded-full bg-tea-100 text-primary flex items-center justify-center font-title-sm text-title-sm border border-hairline overflow-hidden shrink-0", text: window.DD.initials(c.name) });
+  if (c.has_photo) {
+    const img = el("img", { class: "absolute inset-0 w-full h-full object-cover", src: `/api/customers/${c.customer_id}/photo?t=${Date.now()}`, alt: "" });
+    img.addEventListener("error", () => img.remove());
+    av.append(img);
+  }
+  const head = el("div", { class: "flex items-center justify-between gap-3" },
+    el("div", { class: "flex items-center gap-3 min-w-0" }, av,
+      el("div", { class: "min-w-0" }, el("h3", { class: "font-title-sm text-title-sm text-ink-900 truncate", text: c.name }),
+        el("p", { class: "font-label-sm text-label-sm text-ink-600", text: c.phone || "No phone saved" }))),
+    el("span", { class: "inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label-sm text-label-sm shrink-0 " + CHIP[cls] }, ic(icon, "text-[14px]"), el("span", { text: label })));
+
+  const limit = Number(c.credit_limit) || 0, pct = limit > 0 ? Math.min(100, Math.max(0, (c.balance / limit) * 100)) : 0;
+  const bar = limit > 0 ? el("div", { class: "space-y-1" },
+    el("div", { class: "w-full h-2 bg-surface rounded-full overflow-hidden border border-hairline", role: "progressbar", "aria-label": "Credit limit used", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(pct)) },
+      el("div", { class: "h-full rounded-full " + (c.over_limit ? "bg-error" : "bg-secondary-container"), style: `width:${pct}%` })),
+    el("div", { class: "flex justify-between font-label-sm text-label-sm text-ink-600" }, el("span", { text: "Credit limit used" }), el("span", { text: `${rupees(c.balance)} / ${rupees(limit)}` }))) : null;
+  const balance = el("div", { class: "bg-sunken rounded-xl p-3.5 space-y-2.5" },
+    el("div", { class: "flex items-baseline justify-between gap-2" },
+      el("span", { class: "font-label-md text-label-md text-ink-600", text: "Udhaar balance" }),
+      el("span", { class: "font-display-lg text-display-lg " + (c.balance > 0 ? "text-ink-900" : "text-success"), text: c.balance > 0 ? rupees(c.balance) : "₹0" })), bar);
+
+  const rows = (c.recent_entries || []).slice(0, 5).map((e) => {
+    const pay = e.kind === "payment";
+    return el("div", { class: "py-2 flex items-center justify-between gap-3" },
+      el("div", { class: "min-w-0" },
+        el("p", { class: "font-body-md-medium text-body-md-medium text-ink-900", text: e.note || (pay ? "Payment received" : "Udhaar given") }),
+        el("p", { class: "font-label-sm text-label-sm text-ink-400", text: [e.date, e.note ? (pay ? "Payment received" : "Udhaar given") : ""].filter(Boolean).join(" · ") })),
+      el("span", { class: "font-label-lg text-label-lg shrink-0 " + (pay ? "text-success" : "text-ink-900"), text: (pay ? "−" : "+") + rupees(e.amount) }));
+  });
+  const entries = el("div", { class: "space-y-2" },
+    el("h3", { class: "font-label-sm text-label-sm text-ink-600", text: rows.length ? `Last ${rows.length} ledger ${rows.length === 1 ? "entry" : "entries"}` : "Ledger" }),
+    rows.length ? el("div", { class: "divide-y divide-hairline" }, rows) : el("p", { class: "font-label-md text-label-md text-ink-400", text: "No entries yet." }));
+
+  const forget = el("button", { class: "font-label-md text-label-md text-ink-600 hover:text-error px-3 py-2 rounded-lg active:scale-95 transition-all duration-150", type: "button", text: "Forget this face" });
+  forget.addEventListener("click", () => openForget(c));
+  box.replaceChildren(el("div", { class: "space-y-3.5" }, head, balance, entries, el("div", { class: "pt-1 flex justify-center" }, forget)));
+  $("whoHint").textContent = ev.status === "saved" ? "face saved" : "recognised";
+  if (ev.status === "saved") toast(`Saved ${c.name}'s face`);
+}
+
+
+/* ---------- dealer call: the order, the call going on, and what the dealer said ---------- */
+const D_STATE = {
+  awaiting_otp: ["key", "Waiting for your OTP", "Say the OTP to place this order."],
+  otp_ok: ["check_circle", "OTP matched", "Placing the call…"],
+  calling: ["call", "Calling the dealer…", "Dialling."],
+  ringing: ["ring_volume", "Ringing…", "Waiting for the dealer to pick up."],
+  connected: ["record_voice_over", "Call going on", "The assistant is talking to the dealer."],
+  cancelled: ["block", "Order cancelled", ""],
+};
+const dItem = (i) => [i.quantity, i.unit, i.item].filter((x) => x !== "" && x != null).join(" ");
+const dTalk = [];
+function showDealer(ev) {
+  const box = $("dealerBox"), o = ev.order || {};
+  if (ev.state === "transcript") {
+    dTalk.push(ev); $("dealerTalk").hidden = false;
+    $("dealerTalk").replaceChildren(...dTalk.map((t) => el("p", {}, el("b", { text: t.role === "dealer" ? "Dealer: " : "Assistant: " }), t.text)));
+    $("dealerTalk").scrollTop = 1e6; return;
+  }
+  box.hidden = false;
+  const ended = ev.state === "ended";
+  const [ic, title, sub] = ended ? ["check_circle", o.status === "ordered" ? `Ordered from ${o.dealer}` : `${o.dealer}: not ordered`, "The call is over."] : (D_STATE[ev.state] || D_STATE.calling);
+  $("dealerIcon").textContent = ended ? (o.status === "ordered" ? "check_circle" : "info") : ic;
+  $("dealerTitle").textContent = ended ? title : `${title.replace("the dealer", o.dealer)}`.replace("Calling…", `Calling ${o.dealer}…`);
+  $("dealerSub").textContent = sub;
+  $("dealerItems").replaceChildren(...(o.items || []).map((i) => el("span", { class: "inline-flex px-2.5 py-0.5 rounded-full bg-sunken font-label-sm text-label-sm", text: dItem(i) })));
+  if (ev.state === "awaiting_otp" || ev.state === "calling") { dTalk.length = 0; $("dealerTalk").hidden = true; }
+  $("dealerSummary").hidden = !(ended && o.summary); $("dealerSummary").textContent = o.summary || "";
+  $("dealerClose").hidden = !(ended || ev.state === "cancelled");
+  if (ended) toast(o.status === "ordered" ? `Ordered from ${o.dealer}.` : `${o.dealer}: the order was not placed.`);
+}
+$("dealerClose").addEventListener("click", () => { $("dealerBox").hidden = true; });
+async function resumeDealer() {  // after a page reload while an order or a call is going on
+  try {
+    const d = await getJSON("/api/orders"), o = d.orders.find((x) => x.status === "calling" || x.status === "awaiting_otp");
+    if (o) showDealer({ state: o.status === "calling" ? "connected" : "awaiting_otp", order: o });
+  } catch (e) { /* the box just stays hidden */ }
+}
+
+/* ---------- forget-face dialog ---------- */
+function openForget(c) {
+  S.forgetCard = c;
+  $("forgetMsg").textContent = `DukaanDost will remove ${c.name}'s saved photo. Their ledger and past bills will stay safe.`;
+  $("forgetYes").disabled = false;
+  const d = $("forgetDlg"); if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+}
+function closeForget() { const d = $("forgetDlg"); if (d.close) d.close(); else d.removeAttribute("open"); S.forgetCard = null; }
+$("forgetNo").addEventListener("click", closeForget);
+$("forgetYes").addEventListener("click", async () => {
+  const c = S.forgetCard; if (!c) return;
+  $("forgetYes").disabled = true;
+  try { await getJSON(`/api/customers/${c.customer_id}/face`, { method: "DELETE", headers: HDR }); toast("Face deleted"); placeholder(); }
+  catch (e) { toast(e.message, true); }
+  closeForget();
+});
+
+/* ---------- conversation ---------- */
+function addChat(node) {
+  const chat = $("chat"); const empty = $("chatEmpty"); if (empty) empty.remove(); chat.append(node); chat.scrollTop = chat.scrollHeight;
+}
+const TOOL_LABEL = { see_customer_face: "looked at the camera", save_customer_face: "saved a customer face", forget_customer_face: "deleted a face",
+  record_udhaar: "recorded udhaar", record_payment: "recorded a payment", get_customer_balance: "checked a balance",
+  list_overdue_customers: "listed overdue customers", get_credit_advice: "checked credit", update_stock: "updated stock",
+  list_low_stock: "checked stock", draft_reminder: "drafted a reminder", draft_supplier_order: "drafted an order",
+  list_pending_actions: "listed pending approvals", decide_pending_action: "decided an approval",
+  log_call_disposition: "logged a call outcome", get_morning_briefing: "built the briefing", end_conversation: "went back to sleep",
+  save_customer_phone: "saved a phone number", list_dealers: "looked up dealers", start_dealer_order: "started a dealer order",
+  confirm_dealer_order: "placed the dealer call", cancel_dealer_order: "cancelled the dealer order", recent_dealer_orders: "checked recent orders" };
+
+function bubble(ev) {
+  const me = ev.role === "user";
+  return el("div", { class: "flex " + (me ? "justify-end" : "justify-start") },
+    el("div", { class: "max-w-[85%] rounded-xl px-3.5 py-2.5 " + (me ? "bg-tea-100 text-ink-900 rounded-tr-sm" : "bg-sunken text-ink-900 rounded-tl-sm") },
+      el("p", { class: "font-label-sm text-label-sm mb-0.5 " + (me ? "text-primary" : "text-ink-600"), text: me ? "You" : "DukaanDost" }),
+      el("p", { class: "chat-bubble font-body-md text-body-md", text: ev.text })));
+}
+function toolChip(ev) {
+  return el("div", { class: "flex justify-start" },
+    el("span", { class: "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm " + (ev.ok ? "bg-success-bg text-success" : "bg-error-bg text-error"),
+      text: (ev.ok ? "✓ " : "✕ ") + (TOOL_LABEL[ev.name] || ev.name) }));
+}
+
+/* ---------- live events from the server ---------- */
+function connectEvents() {
+  const es = new EventSource("/api/events");
+  es.onmessage = (m) => {
+    const ev = JSON.parse(m.data);
+    if (ev.session && S.pcId && ev.session !== S.pcId) return;  // an event from some other (old) call
+    if (ev.type === "capture_request") answerCapture(ev.id);
+    else if (ev.type === "transcript") addChat(bubble(ev));
+    else if (ev.type === "tool") addChat(toolChip(ev));
+    else if (ev.type === "face_result") renderFace(ev);
+    else if (ev.type === "dealer_call") showDealer(ev);
+    else if (ev.type === "reply_language") showReplyLang(ev.code);
+    else if (ev.type === "wake") { if (ev.state === "awake") showAwake(); else if (S.inCall) showSleep(); }
+    else if (ev.type === "data_changed") loadMini();
+    else if (ev.type === "call" && ev.state === "ended" && S.inCall) endCall(true);
+    else if (ev.type === "call" && ev.state === "error") { toast("The voice call stopped unexpectedly.", true); endCall(true); }
+  };
+}
+
+function showReplyLang(code) {
+  const l = S.languages.find((x) => x.code === code); const p = $("replyLang");
+  $("replyLangText").textContent = l ? `Replying in ${l.native}` : ""; p.hidden = !l;
+}
+
+/* ---------- wake / sleep ---------- */
+function chime() {
+  try { const c = new AudioContext(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; o.connect(g); g.connect(c.destination);
+        g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(0.15, c.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.25);
+        o.start(); o.stop(c.currentTime + 0.3); setTimeout(() => c.close(), 500); } catch (_) {}
+}
+function showSleep() { S.awake = false; setStatus(`Standby · say “${S.phrase}”`, "standby"); $("wakeBtn").disabled = false; }
+function showAwake() { S.awake = true; setStatus("Listening…", "live"); $("wakeBtn").disabled = true; chime(); }
+
+/* ---------- voice call (WebRTC to the Pipecat bot) ---------- */
+function level(analyser, buf) { analyser.getByteTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128)); return m / 128; }
+function startMeter(stream) {
+  S.audioCtx = new AudioContext(); const an = S.audioCtx.createAnalyser(); an.fftSize = 512;
+  S.audioCtx.createMediaStreamSource(stream).connect(an); const buf = new Uint8Array(an.fftSize);
+  const bars = [...$("meter").children]; $("meter").classList.add("on");
+  S.meterTimer = setInterval(() => { const l = level(an, buf); bars.forEach((b, i) => { b.style.height = (14 + Math.min(1, l * (2.2 - Math.abs(i - 3) * 0.3)) * 86) + "%"; }); }, 80);
+}
+function stopMeter() { clearInterval(S.meterTimer); $("meter").classList.remove("on"); [...$("meter").children].forEach((b) => (b.style.height = "20%")); if (S.audioCtx) S.audioCtx.close(); S.audioCtx = null; }
+
+async function startCall() {
+  setCallBtn("busy"); setStatus("Connecting…", "busy");
+  try {
+    S.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false });
+    const pc = new RTCPeerConnection({ iceServers: S.iceServers }); S.pc = pc;
+    S.mic.getTracks().forEach((t) => pc.addTrack(t, S.mic));
+    pc.addTransceiver("video", { direction: "recvonly" });
+    pc.ontrack = (e) => { if (e.track.kind === "audio") $("botAudio").srcObject = e.streams[0] || new MediaStream([e.track]); };
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === "connected") { S.inCall = true; S.retries = 0; S.reconnecting = false; hideBanner(); showSleep(); setCallBtn("stop"); }
+      if (["failed", "closed", "disconnected"].includes(pc.connectionState) && S.inCall) endCall(true);
+    };
+    await pc.setLocalDescription(await pc.createOffer());
+    await new Promise((res) => { if (pc.iceGatheringState === "complete") return res(); pc.onicegatheringstatechange = () => pc.iceGatheringState === "complete" && res(); setTimeout(res, 2500); });
+    const ans = await getJSON("/api/offer", { method: "POST", headers: { "Content-Type": "application/json", ...HDR },
+      body: JSON.stringify({ sdp: pc.localDescription.sdp, type: pc.localDescription.type, request_data: { mode: S.mode, standby: true } }) });
+    S.pcId = ans.pc_id; await pc.setRemoteDescription({ sdp: ans.sdp, type: ans.type });
+    startMeter(S.mic); modeBtns().forEach((b) => (b.disabled = true));
+  } catch (e) {
+    const retrying = S.reconnecting && S.want;
+    if (!retrying) toast(e.name === "NotAllowedError" ? "Allow the microphone to talk to DukaanDost." : e.message, true);
+    endCall(retrying);
+  }
+}
+function endCall(fromServer) {
+  S.inCall = false; S.pcId = null; try { if (S.pc) S.pc.close(); } catch (_) {} S.pc = null;
+  if (S.mic) S.mic.getTracks().forEach((t) => t.stop()); S.mic = null; stopMeter();
+  setCallBtn("start"); modeBtns().forEach((b) => (b.disabled = false));
+  setStatus("Counter is off", ""); $("wakeBtn").disabled = true; S.awake = false;
+  if (fromServer && S.want && S.retries < 5) {
+    S.retries++; S.reconnecting = true; setStatus("Reconnecting…", "busy"); showReconnecting(S.retries);
+    setTimeout(() => S.want && !S.pc && startCall(), 2000);
+  } else if (fromServer) {
+    S.want = false; S.reconnecting = false; showStopped();
+  } else if (!S.want) { S.reconnecting = false; hideBanner(); }
+}
+
+/* ---------- small dues summary ---------- */
+async function loadMini() {
+  try {
+    const d = await getJSON("/api/dues");
+    const tile = (k, v, kCls, vCls) => el("a", { href: "/dues", class: "bg-surface rounded-xl border border-hairline ambient-card p-3 flex flex-col justify-between hover:bg-tea-50 active:scale-95 transition-all duration-150 no-underline" },
+      el("span", { class: "font-label-sm text-label-sm " + kCls, text: k }), el("span", { class: "font-title-sm text-title-sm mt-1 " + vCls, text: v }));
+    $("mini").replaceChildren(
+      tile("Total owed", rupees(d.total_outstanding), "text-ink-600", "text-ink-900"),
+      tile("Overdue", rupees(d.overdue_amount), "text-warning", "text-warning"),
+      tile("Waiting for approval", String(d.pending_approvals), "text-ink-600", "text-primary"));
+  } catch (_) {}
+}
+
+/* ---------- wire up ---------- */
+$("callBtn").addEventListener("click", () => { if (S.pc) { S.want = false; endCall(false); } else { S.want = true; S.retries = 0; hideBanner(); startCall(); } });
+$("wakeBtn").addEventListener("click", async () => { try { await getJSON("/api/wake", { method: "POST", headers: HDR }); } catch (e) { toast(e.message, true); } });
+$("scanBtn").addEventListener("click", manualScan);
+$("reloadBtn").addEventListener("click", () => location.reload());
+$("hideBlockedBtn").addEventListener("click", () => $("camBlocked").classList.add("hidden"));
+modeBtns().forEach((b) => b.addEventListener("click", () => {
+  if (b.disabled) return;
+  S.mode = b.dataset.mode; modeBtns().forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+}));
+
+/* No camera in this shop (Settings): hide the camera, "Who is this?" and the face hints; the owner speaks names and numbers. */
+function applyCamera(has) {
+  S.hasCamera = has;
+  if (!has) ["cam", "camBlocked", "scanBtn"].forEach((id) => { const e = $(id); if (e) { e.hidden = true; e.classList.add("hidden"); } });
+  $("camLabel").textContent = has ? "Shop camera" : "Voice counter · no camera";
+  $("hintDemo").textContent = has ? "“ye dekho, isper kitna udhaar hai”" : "“Ramesh ko 500 udhaar”";
+  const grid = $("wakeBtn").parentElement; grid.className = has ? "grid grid-cols-2 gap-2.5" : "grid grid-cols-1 gap-2.5";
+}
+
+function applyConfig(c) {
+  if (c.has_camera !== undefined && c.has_camera !== S.hasCamera) applyCamera(c.has_camera);
+  S.mode = c.default_mode || S.mode; S.iceServers = c.ice_servers || []; S.phrase = c.wake_phrase || S.phrase; S.assistant = c.assistant || S.assistant;
+  S.languages = c.languages || [];
+  document.querySelectorAll(".phrase").forEach((e) => (e.textContent = `“${S.phrase}”`));
+  document.querySelectorAll(".aname").forEach((e) => (e.textContent = S.assistant));
+  modeBtns().forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.mode === S.mode)));
+  if (!S.inCall && !S.pc && S.idle) placeholder();
+  if (!S.inCall && !S.reconnecting && $("status").textContent.indexOf("Standby") === 0) showSleep();
+}
+
+window.DD.mountChrome("counter");
+setStatus("Counter is off", ""); setCallBtn("start");
+S.hasCamera = true;
+placeholder(); connectEvents(); loadMini(); resumeDealer(); setInterval(loadMini, 20000);
+// the camera starts only once we know this shop has one (so a shop without a camera is never asked for permission)
+getJSON("/api/config").then((c) => { applyConfig(c); if (S.hasCamera) startCamera(); }).catch(() => startCamera());
+</script>
+</body>
+</html>

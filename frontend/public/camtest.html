@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>Camera test</title>
+<body style="font:15px system-ui;margin:20px;max-width:760px">
+<h3>Camera lag test</h3>
+<p>Click each button, watch the picture for 20 seconds and wave your hand. Tell me which ones are smooth and which lag.</p>
+<button onclick="run('A')">A: plain camera (no settings)</button>
+<button onclick="run('B')">B: our settings (960x540, 24 fps)</button>
+<button onclick="run('C')">C: B + mirrored + GPU layer (like the app)</button>
+<button onclick="run('D')">D: A + microphone with echo cancellation</button>
+<p id="info" style="font:13px monospace;background:#eee;padding:6px"></p>
+<video id="v" autoplay playsinline muted style="width:720px;background:#000;border-radius:8px"></video>
+<script>
+let stream, stop;
+async function run(k){
+  stop && stop(); stream && stream.getTracks().forEach(t=>t.stop());
+  const v=document.getElementById('v'), info=document.getElementById('info');
+  const video = k==='A'||k==='D' ? true : {width:{ideal:960},height:{ideal:540},frameRate:{ideal:24,max:30},facingMode:'user'};
+  stream = await navigator.mediaDevices.getUserMedia({video, audio: k==='D' ? {echoCancellation:true,noiseSuppression:true} : false});
+  v.style.transform = k==='C' ? 'scaleX(-1)' : ''; v.style.willChange = k==='C' ? 'transform' : '';
+  v.srcObject = stream;
+  const s = stream.getVideoTracks()[0].getSettings();
+  let n=0,gap=0,last=performance.now(),t0=last,alive=true; stop=()=>{alive=false;clearInterval(id)};
+  const cb=(now)=>{ if(!alive) return; n++; gap=Math.max(gap,now-last); last=now; v.requestVideoFrameCallback(cb) };
+  v.requestVideoFrameCallback(cb);
+  const id=setInterval(()=>{ const q=v.getVideoPlaybackQuality(); const secs=(performance.now()-t0)/1000;
+    info.textContent=`${k}: camera gives ${s.width}x${s.height} @ ${s.frameRate||'?'} | shown ${(n/secs).toFixed(0)} fps | longest gap ${Math.round(gap)} ms | dropped ${q.droppedVideoFrames}/${q.totalVideoFrames}`; n=0;gap=0;t0=performance.now(); },2000);
+}
+</script>

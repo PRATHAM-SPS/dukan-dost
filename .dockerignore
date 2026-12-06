@@ -1,0 +1,11 @@
+.venv
+__pycache__
+*.pyc
+.env
+credentials
+tests
+models
+deploy
+*.md
+frontend/node_modules
+frontend/dist

@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DukaanDost · Dues</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&family=Hind:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="/assets/tw.js"></script>
+<link rel="stylesheet" href="/assets/app.css">
+<script src="/assets/app.js"></script>
+<style>
+  body, button, input { font-family: Inter, Hind, system-ui, sans-serif; }
+  .spin { animation: ddspin 1s linear infinite; }
+  @keyframes ddspin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+  dialog#dlg { border: 0; padding: 0; background: #fff; color: #1A1D1B; width: min(520px, 100vw); max-height: 85vh;
+               margin: auto auto 0; border-radius: 20px 20px 0 0; overflow: hidden; }
+  dialog#dlg[open] { display: flex; flex-direction: column; }
+  dialog#dlg::backdrop { background: rgba(26,29,27,.45); }
+  @media (min-width: 768px) { dialog#dlg { margin: auto; border-radius: 20px; max-height: 80vh; } }
+</style>
+</head>
+<body class="bg-background text-ink-900 font-body-md text-body-md pb-24 md:pb-8 min-h-screen">
+<header id="appbar"></header>
+<nav id="tabbar"></nav>
+
+<main class="max-w-6xl mx-auto px-margin md:px-margin-desktop pt-5 space-y-5">
+
+  <!-- title row -->
+  <div class="flex items-start justify-between gap-3">
+    <div>
+      <h1 class="font-headline-md text-headline-md text-ink-900">Dues</h1>
+      <p id="updated" class="font-label-sm text-label-sm text-ink-600" aria-live="polite">Loading…</p>
+    </div>
+    <div class="flex items-center gap-2">
+    <button id="sendSummary" type="button"
+      class="min-h-[44px] px-3 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg inline-flex items-center gap-1.5">
+      <span class="material-symbols-outlined text-[20px]">send</span><span class="hidden sm:inline">Send summary to my WhatsApp</span><span class="sm:hidden">Summary</span>
+    </button>
+    <button id="refresh" type="button" aria-label="Refresh"
+      class="w-11 h-11 rounded-xl bg-surface border border-hairline ambient-card flex items-center justify-center text-ink-900">
+      <span id="refreshIcon" class="material-symbols-outlined">refresh</span>
+    </button>
+    </div>
+  </div>
+
+  <!-- error card -->
+  <section id="errorCard" hidden class="bg-error-bg border border-hairline rounded-xl p-5 text-center" role="alert">
+    <span class="material-symbols-outlined text-error text-[32px]">cloud_off</span>
+    <h2 class="font-title-sm text-title-sm text-ink-900 mt-1">Can't reach your shop</h2>
+    <p id="errorMsg" class="font-body-md text-body-md text-ink-600 mt-1">Check the connection and try again.</p>
+    <button id="retry" type="button" class="mt-3 min-h-[44px] px-5 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg">Retry</button>
+  </section>
+
+  <div id="content" class="space-y-5">
+
+    <!-- tiles -->
+    <section id="tiles" class="grid grid-cols-1 md:grid-cols-3 gap-3" aria-label="Summary" aria-live="polite">
+      <div class="skeleton h-[76px]"></div><div class="skeleton h-[76px]"></div><div class="skeleton h-[76px]"></div>
+    </section>
+
+    <!-- all clear -->
+    <section id="allClear" hidden class="bg-success-bg rounded-xl p-5 flex items-center gap-3">
+      <span class="material-symbols-outlined fill text-success text-[32px]">check_circle</span>
+      <div>
+        <h2 class="font-title-sm text-title-sm text-ink-900">Dues all clear</h2>
+        <p class="font-body-md text-body-md text-ink-600">Nobody owes you anything right now.</p>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+      <!-- ageing -->
+      <section class="bg-surface border border-hairline rounded-xl p-4 ambient-card" aria-labelledby="ageHead">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 id="ageHead" class="font-title-sm text-title-sm">Owed, by how long</h2>
+          <span id="ageTotal" class="font-label-sm text-label-sm text-ink-600"></span>
+        </div>
+        <div id="agingBar" class="mt-3 flex h-3 rounded-full overflow-hidden bg-sunken" role="img" aria-label="Amount owed by age"></div>
+        <div id="agingLegend" class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        <p class="font-label-sm text-label-sm text-ink-400 mt-3">Amounts in rupees. Days are counted from the customer's last payment, or from their first udhaar if they have never paid.</p>
+      </section>
+
+      <!-- approvals -->
+      <section id="approvalsPanel" hidden aria-labelledby="apprHead">
+        <h2 id="apprHead" class="font-title-sm text-title-sm mb-3">Waiting for your approval</h2>
+        <div id="drafts" class="space-y-3" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <!-- customers -->
+    <section aria-labelledby="custHead">
+      <h2 id="custHead" class="font-title-sm text-title-sm mb-3">Customers</h2>
+      <div class="relative">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-ink-400 pointer-events-none">search</span>
+        <input id="search" type="search" placeholder="Search customer name" aria-label="Search customer"
+          class="w-full min-h-[48px] pl-11 pr-3 rounded-xl bg-surface border border-hairline text-body-md">
+      </div>
+      <div class="flex flex-wrap gap-2 mt-3" role="group" aria-label="Filter customers">
+        <button class="chip min-h-[44px] px-4 rounded-full border border-hairline bg-surface text-ink-900 font-label-md text-label-md" data-filter="owing" aria-pressed="true" type="button">Owing</button>
+        <button class="chip min-h-[44px] px-4 rounded-full border border-hairline bg-surface text-ink-900 font-label-md text-label-md" data-filter="overdue" aria-pressed="false" type="button">Overdue</button>
+        <button class="chip min-h-[44px] px-4 rounded-full border border-hairline bg-surface text-ink-900 font-label-md text-label-md" data-filter="limit" aria-pressed="false" type="button">Over limit</button>
+        <button class="chip min-h-[44px] px-4 rounded-full border border-hairline bg-surface text-ink-900 font-label-md text-label-md" data-filter="all" aria-pressed="false" type="button">All</button>
+      </div>
+      <div id="rows" class="mt-3 bg-surface border border-hairline rounded-xl ambient-card divide-y divide-hairline overflow-hidden" aria-live="polite">
+        <div class="p-4"><div class="skeleton h-12"></div></div>
+        <div class="p-4"><div class="skeleton h-12"></div></div>
+        <div class="p-4"><div class="skeleton h-12"></div></div>
+      </div>
+      <div id="empty" hidden class="mt-3 bg-surface border border-hairline rounded-xl p-5 text-center">
+        <span class="material-symbols-outlined text-ink-400 text-[32px]">search_off</span>
+        <h3 class="font-title-sm text-title-sm mt-1">No customers match</h3>
+        <p class="text-ink-600 font-body-md text-body-md">Try a different name or filter.</p>
+        <button id="clearSearch" type="button" class="mt-3 min-h-[44px] px-5 rounded-xl bg-surface border border-strong-border font-label-lg text-label-lg">Clear search</button>
+      </div>
+    </section>
+
+    <!-- outbox -->
+    <section aria-labelledby="outHead">
+      <h2 id="outHead" class="font-title-sm text-title-sm mb-3">WhatsApp messages</h2>
+      <div id="outbox" class="bg-surface border border-hairline rounded-xl ambient-card divide-y divide-hairline overflow-hidden" aria-live="polite">
+        <div class="p-4"><div class="skeleton h-10"></div></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <div class="flex items-start justify-between gap-3 px-4 pt-4 pb-3 border-b border-hairline">
+    <div class="min-w-0">
+      <h3 id="dlgTitle" class="font-title-sm text-title-sm truncate"></h3>
+      <p id="dlgSub" class="font-label-md text-label-md text-ink-600"></p>
+    </div>
+    <button id="dlgClose" type="button" class="min-h-[44px] px-4 rounded-xl bg-sunken font-label-lg text-label-lg shrink-0">Close</button>
+  </div>
+  <div id="dlgBody" class="px-4 pb-4 overflow-auto"></div>
+</dialog>
+
+<script>
+"use strict";
+const { $, el, toast, getJSON, post, rupees, initials } = DD;
+DD.mountChrome("dues");
+
+const state = { customers: [], filter: "owing", query: "", loaded: false };
+let loading = false;
+let busy = 0; // approve/reject calls in flight: skip re-rendering approval cards meanwhile
+let langNames = {};
+
+const STATUS = {
+  clear:    { label: "Clear",    cls: "bg-success-bg text-success", icon: "check_circle" },
+  ok:       { label: "On time",  cls: "bg-tea-100 text-primary",   icon: "schedule" },
+  overdue:  { label: "Overdue",  cls: "bg-gold-100 text-warning",  icon: "warning" },
+  critical: { label: "Critical", cls: "bg-error-bg text-error",    icon: "error" },
+};
+const AGE = [
+  ["0-6", "0–6 days", "#4CAF7A"],
+  ["7-14", "7–14 days", "#E9B949"],
+  ["15-29", "15–29 days", "#E08A3C"],
+  ["30+", "30+ days", "#C0392B"],
+];
+const chipBase = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm whitespace-nowrap";
+/* WhatsApp click-to-chat: opens WhatsApp with the number and message filled in; the owner taps Send there. */
+function openWhatsApp(url, popup) {
+  if (popup) popup.location.href = url; else window.open(url, "_blank");
+}
+async function markSent(id) { try { await post(`/api/outbox/${id}/sent`); } catch (e) { /* the message was still opened */ } load(); }
+
+$("sendSummary").addEventListener("click", async () => {
+  const w = window.open("about:blank", "_blank");  // opened now so the browser does not block it after the request
+  const b = $("sendSummary"); b.disabled = true;
+  try {
+    const d = await getJSON("/api/summary");
+    openWhatsApp(d.whatsapp_url, w);
+    toast("WhatsApp opened with your summary. Tap Send there.");
+  } catch (e) { if (w) w.close(); toast(e.message, true); }
+  b.disabled = false;
+});
+
+const icon = (n, extra) => el("span", { class: "material-symbols-outlined text-[16px] " + (extra || ""), "aria-hidden": "true", text: n });
+
+function plural(n, w) { return `${n} ${w}${n === 1 ? "" : "s"}`; }
+
+function renderTiles(d) {
+  const tile = (ic, label, value, hint, wrap, iconWrap) =>
+    el("div", { class: "rounded-xl p-4 flex items-center gap-3 " + wrap },
+      el("div", { class: "w-10 h-10 rounded-xl flex items-center justify-center shrink-0 " + iconWrap }, icon(ic, "!text-[22px]")),
+      el("div", { class: "flex-1 min-w-0 font-label-md text-label-md text-ink-600", text: label }),
+      el("div", { class: "text-right" },
+        el("div", { class: "font-headline-md text-headline-md text-ink-900 tabular-nums", text: value }),
+        el("div", { class: "font-label-sm text-label-sm text-ink-600", text: hint })));
+  $("tiles").replaceChildren(
+    tile("account_balance_wallet", "Total owed", rupees(d.total_outstanding), plural(d.customers_owing, "customer"), "bg-surface border border-hairline ambient-card", "bg-sunken text-ink-600"),
+    tile("schedule", "Overdue 7+ days", rupees(d.overdue_amount), plural(d.overdue_count, "customer"), "bg-gold-100", "bg-surface text-warning"),
+    tile("mark_chat_read", "Waiting for approval", String(d.pending_approvals), d.pending_approvals > 0 ? "Ready to send" : "All caught up", "bg-tea-100", "bg-surface text-primary"));
+  $("allClear").hidden = d.customers_owing > 0;
+  renderAging(d);
+}
+
+function renderAging(d) {
+  const ag = d.aging || {};
+  const total = AGE.reduce((s, [k]) => s + Number(ag[k] || 0), 0);
+  $("ageTotal").textContent = total > 0 ? rupees(total) + " total" : "";
+  const bar = $("agingBar");
+  if (total > 0) {
+    bar.setAttribute("aria-label", AGE.map(([k, l]) => `${l}: ${rupees(ag[k] || 0)}`).join(", "));
+    bar.replaceChildren(...AGE.filter(([k]) => Number(ag[k] || 0) > 0).map(([k, , col]) =>
+      el("div", { style: `width:${(Number(ag[k]) / total * 100).toFixed(2)}%;background:${col}` })));
+  } else {
+    bar.setAttribute("aria-label", "Nothing owed");
+    bar.replaceChildren();
+  }
+  $("agingLegend").replaceChildren(...AGE.map(([k, l, col]) =>
+    el("div", {},
+      el("div", { class: "flex items-center gap-1.5 font-label-sm text-label-sm text-ink-600" },
+        el("span", { class: "w-2.5 h-2.5 rounded-full inline-block", style: `background:${col}`, "aria-hidden": "true" }), l),
+      el("div", { class: "font-label-lg text-label-lg tabular-nums", text: rupees(ag[k] || 0) }))));
+}
+
+function visibleCustomers() {
+  const q = state.query.trim().toLowerCase();
+  return state.customers.filter((c) => {
+    if (q && !c.name.toLowerCase().includes(q)) return false;
+    if (state.filter === "owing") return c.balance > 0;
+    if (state.filter === "overdue") return c.status === "overdue" || c.status === "critical";
+    if (state.filter === "limit") return c.over_limit;
+    return true;
+  });
+}
+
+function renderRows() {
+  const list = visibleCustomers();
+  $("empty").hidden = list.length > 0;
+  $("rows").hidden = list.length === 0;
+  $("rows").replaceChildren(...list.map((c) => {
+    const st = STATUS[c.status] || STATUS.ok;
+    const chips = el("div", { class: "flex flex-wrap justify-end gap-1.5 mt-1" });
+    let stText = st.label;
+    if (c.days != null && c.status !== "clear") stText += ` · ${plural(c.days, "day")}`;
+    chips.append(el("span", { class: chipBase + " " + st.cls }, icon(st.icon), stText));
+    if (c.over_limit) chips.append(el("span", { class: chipBase + " bg-error-bg text-error" }, icon("block"), "Over limit"));
+    const row = el("button", { type: "button", "aria-label": `Open ledger for ${c.name}`,
+      class: "w-full min-h-[64px] px-4 py-3 flex items-center gap-3 text-left bg-surface hover:bg-tea-50" },
+      el("div", { class: "w-10 h-10 rounded-full bg-gold-100 text-warning flex items-center justify-center font-title-sm text-title-sm shrink-0", "aria-hidden": "true", text: initials(c.name) }),
+      el("div", { class: "flex-1 min-w-0" },
+        el("div", { class: "font-label-lg text-label-lg truncate", text: c.name }),
+        el("div", { class: "font-label-sm text-label-sm text-ink-600 truncate", text: c.phone || "" })),
+      el("div", { class: "text-right shrink-0" },
+        el("div", { class: "font-title-sm text-title-sm tabular-nums", text: rupees(c.balance) }),
+        chips));
+    row.addEventListener("click", () => openLedger(c));
+    return row;
+  }));
+}
+
+async function openLedger(c) {
+  $("dlgTitle").textContent = c.name;
+  $("dlgSub").textContent = c.balance > 0 ? `Owes ${rupees(c.balance)}` : "Nothing owed";
+  const body = $("dlgBody");
+  const remind = c.balance > 0 ? el("button", { type: "button", class: "w-full min-h-[48px] mt-3 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg inline-flex items-center justify-center gap-2" },
+    icon("chat"), c.phone ? `Remind ${c.name} on WhatsApp` : "Remind on WhatsApp (choose contact)") : null;
+  if (remind) remind.addEventListener("click", async () => {
+    const w = window.open("about:blank", "_blank"); remind.disabled = true;
+    try {
+      const r = await post(`/api/customers/${c.id}/reminder`);
+      openWhatsApp(r.whatsapp_url, w);
+      toast(r.has_number ? "WhatsApp opened. Tap Send there." : "No number saved: pick the contact in WhatsApp, then tap Send.");
+      markSent(r.id);
+    } catch (e) { if (w) w.close(); toast(e.message, true); }
+    remind.disabled = false;
+  });
+  body.replaceChildren(el("div", { class: "skeleton h-12 mt-3" }), el("div", { class: "skeleton h-12 mt-3" }));
+  $("dlg").showModal();
+  try {
+    const d = await getJSON(`/api/customers/${c.id}/ledger`);
+    body.replaceChildren(...(remind ? [remind] : []), ...(d.entries.length ? d.entries.map((e) => {
+      const ud = e.kind === "udhaar";
+      return el("div", { class: "flex justify-between gap-3 py-3 border-b border-hairline" },
+        el("div", { class: "min-w-0" },
+          el("div", { class: "font-label-lg text-label-lg", text: ud ? "Udhaar given" : "Payment received" }),
+          el("div", { class: "font-label-sm text-label-sm text-ink-600 break-words", text: [e.date, e.note].filter(Boolean).join(" · ") })),
+        el("div", { class: "font-label-lg text-label-lg tabular-nums shrink-0 " + (ud ? "text-error" : "text-success"),
+          text: (ud ? "+" : "−") + rupees(e.amount) }));
+    }) : [el("p", { class: "py-6 text-center text-ink-600", text: "No entries yet." })]));
+  } catch (err) {
+    body.replaceChildren(el("p", { class: "py-4 text-error", role: "alert", text: err.message }));
+  }
+}
+
+function approvalCard(p) {
+  const err = el("p", { class: "text-error font-label-md text-label-md mt-2", role: "alert", hidden: true });
+  const mk = (label, approve, cls) => {
+    const b = el("button", { type: "button", class: "flex-1 min-h-[48px] rounded-xl font-label-lg text-label-lg " + cls, text: label });
+    b.addEventListener("click", async () => {
+      const btns = b.parentElement.querySelectorAll("button");
+      btns.forEach((x) => (x.disabled = true));
+      b.textContent = approve ? "Sending…" : "Rejecting…";
+      err.hidden = true;
+      busy++;
+      try {
+        await post(`/api/pending/${p.id}`, { approve });
+        toast(approve ? "Approved. Tap Send on WhatsApp under Messages below." : "Rejected");
+        busy--;
+        load();
+      } catch (e) {
+        busy--;
+        err.textContent = e.message; err.hidden = false;
+        btns.forEach((x) => (x.disabled = false));
+        b.textContent = label;
+      }
+    });
+    return b;
+  };
+  const isRem = p.kind === "reminder";
+  const lang = langNames[p.language] || p.language;
+  return el("div", { class: "bg-surface border border-hairline rounded-xl p-4 ambient-card" },
+    el("div", { class: "flex flex-wrap items-center gap-2" },
+      el("span", { class: chipBase + " " + (isRem ? "bg-tea-100 text-primary" : "bg-gold-100 text-warning"), text: isRem ? "Reminder" : "Supplier order" }),
+      el("span", { class: "font-label-md text-label-md text-ink-600", text: `to ${p.target_name} · ${lang}` })),
+    el("div", { class: "mt-3 bg-sunken rounded-xl p-3 whitespace-pre-wrap break-words font-body-md text-body-md", text: p.message }),
+    el("div", { class: "flex gap-2 mt-3" },
+      mk("Reject", false, "bg-surface border border-strong-border text-ink-900"),
+      mk("Approve and send", true, "bg-primary-container text-on-primary")),
+    err);
+}
+
+function outboxButton(o) {
+  const sent = o.status === "sent";
+  const b = el("button", { type: "button", "aria-label": `${sent ? "Send again" : "Send"} to ${o.to} on WhatsApp`,
+    class: "min-h-[44px] px-3 rounded-xl font-label-md text-label-md shrink-0 inline-flex items-center gap-1 " +
+      (sent ? "bg-sunken text-ink-600" : "bg-primary-container text-on-primary") }, icon(sent ? "done_all" : "send"), sent ? "Sent · again" : "Send on WhatsApp");
+  b.addEventListener("click", () => { openWhatsApp(o.whatsapp_url); if (!sent) markSent(o.id); });
+  return b;
+}
+
+function renderPending(d) {
+  if (!busy) {
+    $("approvalsPanel").hidden = d.pending.length === 0;
+    $("drafts").replaceChildren(...d.pending.map(approvalCard));
+  }
+  $("outbox").replaceChildren(...(d.outbox.length ? d.outbox.map((o) =>
+    el("div", { class: "px-4 py-3 flex items-center gap-3 min-h-[56px]" },
+      el("div", { class: "w-9 h-9 rounded-full bg-tea-100 text-primary flex items-center justify-center shrink-0" }, icon("chat")),
+      el("div", { class: "flex-1 min-w-0" },
+        el("div", { class: "font-label-lg text-label-lg truncate", text: `To ${o.to}` }),
+        el("div", { class: "font-label-sm text-label-sm text-ink-600 truncate", text: o.message }),
+        el("div", { class: "font-label-sm text-label-sm text-ink-400", text: o.date })),
+      outboxButton(o)))
+    : [el("p", { class: "p-4 text-ink-600 font-body-md text-body-md", text: "No messages yet. Approved reminders and orders appear here: tap Send on WhatsApp, then Send in WhatsApp." })]));
+}
+
+function setLoading(on) {
+  loading = on;
+  $("refresh").disabled = on;
+  $("refresh").setAttribute("aria-busy", String(on));
+  $("refreshIcon").classList.toggle("spin", on);
+}
+
+async function load() {
+  if (loading) return;
+  setLoading(true);
+  try {
+    const [dues, pending] = await Promise.all([getJSON("/api/dues"), getJSON("/api/pending")]);
+    state.customers = dues.customers;
+    state.loaded = true;
+    $("errorCard").hidden = true;
+    $("content").hidden = false;
+    if (dues.shop) DD.setShopName(dues.shop);
+    $("updated").textContent = "Updated " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    renderTiles(dues);
+    renderRows();
+    renderPending(pending);
+  } catch (err) {
+    if (state.loaded) {
+      $("updated").textContent = "Couldn't refresh: " + err.message;
+    } else {
+      $("errorMsg").textContent = err.message;
+      $("errorCard").hidden = false;
+      $("content").hidden = true;
+      $("updated").textContent = "Could not load";
+    }
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function loadLanguages() {
+  try {
+    const c = await getJSON("/api/config");
+    for (const l of c.languages || []) langNames[l.code] = l.name;
+  } catch (e) { /* fall back to the code */ }
+}
+
+document.querySelectorAll(".chip").forEach((chip) => {
+  const paint = () => {
+    const on = chip.getAttribute("aria-pressed") === "true";
+    chip.classList.toggle("bg-tea-100", on);
+    chip.classList.toggle("text-primary", on);
+    chip.classList.toggle("border-primary-container", on);
+    chip.classList.toggle("bg-surface", !on);
+    chip.classList.toggle("text-ink-900", !on);
+    chip.classList.toggle("border-hairline", !on);
+  };
+  chip._paint = paint;
+  paint();
+  chip.addEventListener("click", () => {
+    state.filter = chip.dataset.filter;
+    document.querySelectorAll(".chip").forEach((c) => { c.setAttribute("aria-pressed", String(c === chip)); c._paint(); });
+    renderRows();
+  });
+});
+$("search").addEventListener("input", (e) => { state.query = e.target.value; renderRows(); });
+$("clearSearch").addEventListener("click", () => { state.query = ""; $("search").value = ""; renderRows(); $("search").focus(); });
+$("refresh").addEventListener("click", load);
+$("retry").addEventListener("click", load);
+$("dlgClose").addEventListener("click", () => $("dlg").close());
+$("dlg").addEventListener("click", (e) => { if (e.target === $("dlg")) $("dlg").close(); });
+
+loadLanguages().then(load);
+setInterval(() => { if (!document.hidden) load(); }, 15000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && state.loaded) load(); });
+</script>
+</body>
+</html>

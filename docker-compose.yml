@@ -1,0 +1,40 @@
+# App + PostgreSQL + Caddy (automatic HTTPS). Host networking so WebRTC audio (UDP) reaches the browser.
+# Linux only. Needs a .env next to this file (see deploy/env.template).
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    network_mode: host
+    command: ["postgres", "-c", "listen_addresses=127.0.0.1", "-c", "shared_buffers=32MB", "-c", "max_connections=20"]
+    environment:
+      POSTGRES_USER: dukaandost
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: dukaandost
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+  app:
+    build: .
+    restart: unless-stopped
+    network_mode: host
+    depends_on: [db]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://dukaandost:${DB_PASSWORD}@127.0.0.1:5432/dukaandost
+      GOOGLE_SERVICE_ACCOUNT_FILE: /run/secrets/google-service-account.json
+      HOST: 127.0.0.1
+      PORT: "8000"
+    volumes:
+      - ./credentials/google-service-account.json:/run/secrets/google-service-account.json:ro
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    network_mode: host
+    depends_on: [app]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+volumes:
+  dbdata:
+  caddydata:

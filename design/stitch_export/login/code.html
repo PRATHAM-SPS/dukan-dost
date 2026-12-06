@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Log in — DukaanDost</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Noto+Sans+Devanagari:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-container": "#0b5d4f",
+            "surface-dim": "#dbdad7",
+            "background": "#faf9f6",
+            "ink-900": "#1A1D1B",
+            "tertiary-fixed-dim": "#ffb4a2",
+            "on-tertiary-container": "#ffb4a1",
+            "on-surface-variant": "#3f4946",
+            "surface-container-high": "#e9e8e5",
+            "on-secondary-fixed-variant": "#643f00",
+            "on-secondary": "#ffffff",
+            "on-secondary-fixed": "#2a1800",
+            "on-surface": "#1a1c1a",
+            "secondary-container": "#ffb54d",
+            "warning": "#A56608",
+            "surface-container": "#efeeeb",
+            "on-primary-fixed": "#00201a",
+            "sunken": "#F4F2EC",
+            "ink-400": "#8D928E",
+            "success": "#1E8A4C",
+            "inverse-surface": "#2f312f",
+            "on-tertiary-fixed": "#380d04",
+            "strong-border": "#DDD9CE",
+            "primary-fixed-dim": "#8ed4c2",
+            "surface-container-lowest": "#ffffff",
+            "gold-100": "#FCF1DC",
+            "hairline": "#ECE9E1",
+            "tertiary-fixed": "#ffdad2",
+            "surface-bright": "#faf9f6",
+            "tertiary": "#612c1e",
+            "tea-50": "#F1F8F6",
+            "secondary": "#845400",
+            "tea-600": "#0F7461",
+            "secondary-fixed": "#ffddb6",
+            "secondary-fixed-dim": "#ffb959",
+            "error-bg": "#FBEAE7",
+            "on-error": "#ffffff",
+            "on-primary-container": "#8dd3c1",
+            "inverse-primary": "#8ed4c2",
+            "ink-600": "#5B615D",
+            "primary": "#004439",
+            "on-tertiary": "#ffffff",
+            "tertiary-container": "#7d4233",
+            "surface-container-low": "#f4f3f1",
+            "surface-variant": "#e3e2e0",
+            "success-bg": "#E5F4EB",
+            "outline-variant": "#bec9c4",
+            "on-primary": "#ffffff",
+            "on-background": "#1a1c1a",
+            "error-container": "#ffdad6",
+            "surface-container-highest": "#e3e2e0",
+            "warning-bg": "#FCF1DC",
+            "surface-tint": "#1f695b",
+            "outline": "#6f7976",
+            "inverse-on-surface": "#f1f1ee",
+            "on-secondary-container": "#714800",
+            "error": "#C0392B",
+            "surface": "#FFFFFF",
+            "on-primary-fixed-variant": "#005144",
+            "tea-100": "#E3F1ED",
+            "primary-fixed": "#a9f0de",
+            "on-tertiary-fixed-variant": "#6f3728",
+            "on-error-container": "#93000a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1.125rem",
+            "space-lg": "1.375rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1.125rem",
+            "space-xl": "2.5rem",
+            "gutter": "1.125rem",
+            "margin-desktop": "2.5rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-md-medium": ["Inter"],
+            "label-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "body-md": ["Inter"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "title-sm": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-lg": ["15px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-sm": ["12.5px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md-medium": ["15px", { "lineHeight": "22.5px", "fontWeight": "500" }],
+            "label-md": ["13.5px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-md": ["22px", { "lineHeight": "26px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["15px", { "lineHeight": "22.5px", "fontWeight": "400" }],
+            "display-lg": ["30px", { "lineHeight": "33px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+            "title-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .font-devanagari {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+    }
+    .card-ambient-shadow {
+      box-shadow: 0 1px 2px rgba(26, 29, 27, 0.04), 0 2px 8px rgba(26, 29, 27, 0.04);
+    }
+    .focus-ring-tea:focus-within {
+      border-color: #0F7461;
+      box-shadow: 0 0 0 4px rgba(15, 116, 97, 0.16);
+    }
+  </style>
+</head>
+<body class="bg-background text-ink-900 min-h-screen antialiased selection:bg-tea-100 selection:text-primary">
+<main class="min-h-screen grid grid-cols-1 md:grid-cols-2">
+<!-- Desktop Left Brand Panel (Hidden on mobile, 50% width on >=860px/md) -->
+<section class="hidden md:flex flex-col justify-between bg-tea-50 border-r border-hairline p-margin-desktop">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shrink-0">
+<span class="font-devanagari text-title-sm font-bold leading-none">दु</span>
+</div>
+<span class="font-title-sm text-title-sm text-ink-900">DukaanDost</span>
+</div>
+<div class="max-w-md my-auto py-space-xl">
+<div class="rounded-xl overflow-hidden border border-hairline bg-surface card-ambient-shadow mb-space-lg">
+<img class="w-full h-64 object-cover" data-alt="A warm, sunlit neighborhood Indian kirana shop counter in the morning. Neat shelves of everyday groceries, brass weights, and a tidy wooden counter with a smartphone resting beside a cup of chai. Soft natural daylight, calm and trustworthy atmosphere, warm paper tones with subtle tea-green accents, editorial photography style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAgd7DZGPZK_A-RpfM_3sT0HwKVveAiqkjU9j6QGXAfrABUmRzmTvn9L3lDQ62vCEfITUUKZ4n4bb70IjJ0maxCGucuhq3wCHK0KGPUUruLMgy2Ap96F6LplhdOe8qVGeh_C-FtYp4G2Zsn3snpG7dhOG-ttmYNQns50Jdl30pF8qNc_3myl4KQdJ8PYHSJcC2BkfnAFBKxFJ-WW-xpWt-6ClQYUlbj_CReOdy_ibKt"/>
+</div>
+<h2 class="font-headline-md text-headline-md text-ink-900 mb-space-sm">
+          Your shop counter, ready in one tap.
+        </h2>
+<p class="font-body-md text-body-md text-ink-600 mb-space-lg">
+          Speak bills in Hindi or English, track udhaar without paper slips, and keep every hisaab safe.
+        </p>
+<div class="flex flex-wrap gap-3">
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-hairline">
+<span class="material-symbols-outlined text-tea-600 text-[18px]" data-icon="verified_user">verified_user</span>
+<span class="font-label-sm text-label-sm text-ink-900">100% Private Ledger</span>
+</div>
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-hairline">
+<span class="material-symbols-outlined text-tea-600 text-[18px]" data-icon="mic">mic</span>
+<span class="font-label-sm text-label-sm text-ink-900">Voice-First Billing</span>
+</div>
+</div>
+</div>
+<p class="font-label-sm text-label-sm text-ink-600">
+        Built for neighbourhood kirana stores across India.
+      </p>
+</section>
+<!-- Right / Mobile Main Login Column -->
+<section class="flex flex-col justify-center items-center px-margin md:px-margin-desktop py-space-xl">
+<div class="w-full max-w-[420px]">
+<!-- Top Logo (Visible on mobile, and also clean anchor on form) -->
+<div class="flex items-center gap-3 mb-space-xl md:hidden">
+<div class="w-9 h-9 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shrink-0">
+<span class="font-devanagari text-title-sm font-bold leading-none">दु</span>
+</div>
+<span class="font-title-sm text-title-sm text-ink-900">DukaanDost</span>
+</div>
+<!-- Heading & Subtext -->
+<div class="mb-space-lg">
+<h1 class="font-display-lg text-display-lg text-ink-900 mb-space-xs">Welcome back</h1>
+<p class="font-body-lg text-body-lg text-ink-600">Log in to open your shop counter.</p>
+</div>
+<!-- Login Form Card -->
+<form class="bg-surface border border-hairline rounded-xl p-space-lg card-ambient-shadow space-y-[18px]" id="login-form" novalidate="">
+<!-- Mobile Number Field -->
+<div>
+<label class="block font-label-md text-label-md text-ink-900 mb-space-xs" for="mobile-input">
+              Mobile number
+            </label>
+<div class="flex items-center h-[52px] rounded-[14px] border-[1.5px] border-strong-border bg-surface overflow-hidden transition-all duration-150 focus-ring-tea">
+<span class="inline-flex items-center justify-center h-full px-3.5 bg-sunken border-r border-hairline font-body-md-medium text-body-md-medium text-ink-600 select-none">
+                +91
+              </span>
+<input autocomplete="tel-national" class="w-full h-full px-3.5 border-0 bg-transparent font-body-lg text-body-lg text-ink-900 placeholder:text-ink-400 focus:ring-0 focus:outline-none" id="mobile-input" inputmode="numeric" maxlength="10" name="mobile" placeholder="98765 43210" required="" type="tel"/>
+</div>
+<p class="hidden mt-1.5 font-label-sm text-label-sm text-error" id="mobile-error">
+              Please enter a valid 10-digit mobile number.
+            </p>
+</div>
+<!-- Password Field -->
+<div>
+<div class="flex items-center justify-between mb-space-xs">
+<label class="font-label-md text-label-md text-ink-900" for="password-input">
+                Password
+              </label>
+<a class="font-label-md text-label-md text-tea-600 hover:text-primary transition-colors duration-150" href="#forgot-password">
+                Forgot?
+              </a>
+</div>
+<div class="flex items-center h-[52px] rounded-[14px] border-[1.5px] border-strong-border bg-surface px-3.5 transition-all duration-150 focus-ring-tea">
+<span class="material-symbols-outlined text-ink-400 text-[20px] mr-2.5 select-none" data-icon="lock">lock</span>
+<input autocomplete="current-password" class="w-full h-full border-0 bg-transparent p-0 font-body-lg text-body-lg text-ink-900 placeholder:text-ink-400 focus:ring-0 focus:outline-none" id="password-input" name="password" placeholder="Enter your password" required="" type="password"/>
+<button aria-label="Show password" class="ml-2 p-1.5 -mr-1.5 rounded-lg text-ink-600 hover:bg-tea-50 hover:text-primary transition-colors duration-150 focus:outline-none" id="toggle-password" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="visibility" id="eye-icon">visibility</span>
+</button>
+</div>
+<p class="hidden mt-1.5 font-label-sm text-label-sm text-error" id="password-error">
+              Please enter your password.
+            </p>
+</div>
+<!-- Keep me logged in Checkbox (44px touch target) -->
+<div class="flex items-center min-h-[44px]">
+<label class="inline-flex items-center gap-3 cursor-pointer select-none py-2" for="keep-logged-in">
+<input checked="" class="w-5 h-5 rounded border-[1.5px] border-strong-border text-primary-container focus:ring-tea-600 focus:ring-offset-0 cursor-pointer" id="keep-logged-in" name="keep_logged_in" type="checkbox"/>
+<span class="font-body-md text-body-md text-ink-900">Keep me logged in on this device</span>
+</label>
+</div>
+<!-- Primary CTA Button (54px tall, filled tea green #0B5D4F, white text, no gradients) -->
+<button class="w-full h-[54px] rounded-[14px] bg-primary-container text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 hover:bg-primary active:scale-[0.99] transition-all duration-150 focus:outline-none focus:ring-4 focus:ring-tea-100" id="login-submit-btn" type="submit">
+<span>Log in</span>
+</button>
+</form>
+<!-- Bottom Registration Link -->
+<p class="mt-space-lg text-center font-body-md text-body-md text-ink-600">
+          New to DukaanDost?
+          <a class="font-label-lg text-label-lg text-tea-600 hover:text-primary transition-colors duration-150 ml-1" href="#register">
+            Register your shop
+          </a>
+</p>
+</div>
+</section>
+</main>
+<script>
+    (function () {
+      const mobileInput = document.getElementById('mobile-input');
+      const passwordInput = document.getElementById('password-input');
+      const togglePasswordBtn = document.getElementById('toggle-password');
+      const eyeIcon = document.getElementById('eye-icon');
+      const loginForm = document.getElementById('login-form');
+      const mobileError = document.getElementById('mobile-error');
+      const passwordError = document.getElementById('password-error');
+      const submitBtn = document.getElementById('login-submit-btn');
+
+      // Enforce numeric-only input for mobile number
+      mobileInput.addEventListener('input', function () {
+        this.value = this.value.replace(/\D/g, '').slice(0, 10);
+        if (this.value.length === 10) {
+          mobileError.classList.add('hidden');
+        }
+      });
+
+      passwordInput.addEventListener('input', function () {
+        if (this.value.length > 0) {
+          passwordError.classList.add('hidden');
+        }
+      });
+
+      // Show / Hide password toggle
+      togglePasswordBtn.addEventListener('click', function () {
+        const isPassword = passwordInput.type === 'password';
+        passwordInput.type = isPassword ? 'text' : 'password';
+        eyeIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+        togglePasswordBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+      });
+
+      // Lightweight form validation
+      loginForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        let valid = true;
+
+        if (mobileInput.value.trim().length !== 10) {
+          mobileError.classList.remove('hidden');
+          valid = false;
+        } else {
+          mobileError.classList.add('hidden');
+        }
+
+        if (passwordInput.value.trim().length === 0) {
+          passwordError.classList.remove('hidden');
+          valid = false;
+        } else {
+          passwordError.classList.add('hidden');
+        }
+
+        if (valid) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<span>Opening counter...</span>';
+          setTimeout(() => {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<span>Log in</span>';
+          }, 1200);
+        }
+      });
+    })();
+  </script>
+</body></html>
